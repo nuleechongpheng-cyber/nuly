@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a73e8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ລະບົບກວດຂໍ້ສອບປະລະໄນ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<style>
+:root{--pri:#1a73e8;--bg:#f4f6fa;--ok:#188038;--bad:#d93025;--bd:#dadce0;--mut:#5f6368}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Phetsarath OT','Noto Sans Lao',system-ui,sans-serif;background:var(--bg);color:#202124;font-size:15px;line-height:1.5}
+header{background:var(--pri);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0 0 8px;font-size:17px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:1;white-space:nowrap;border:0;border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}
+nav button.on{background:#fff;color:var(--pri);font-weight:700}
+main{padding:12px;max-width:1200px;margin:auto}
+@media(min-width:900px){#t-scan.on{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#t-scan .card{margin-bottom:0}.scroll{max-height:75vh}}
+section{display:none}
+section.on{display:block}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+textarea{resize:vertical}
+.btn{display:inline-block;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;margin:6px 6px 0 0;color:#202124}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.msg{font-size:14px;margin-top:6px}
+.msg.ok{color:var(--ok)}
+.msg.bad{color:var(--bad)}
+.scroll{overflow:auto;max-height:70vh;border:1px solid var(--bd);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left;vertical-align:top}
+th{background:#f1f3f4;position:sticky;top:0;z-index:1}
+.qt textarea{min-width:200px}
+.opt{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+.opt b{width:18px;text-align:center}
+.opt input{min-width:120px;padding:4px 6px;width:100%}
+.opt>div{flex:1}
+.omp{font-size:15px;color:#123;padding:2px 6px 0;line-height:2.1}
+.mprev .katex,.omp .katex{line-height:1.2}
+.mprev{line-height:2}
+#mathBar{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;position:sticky;top:0;background:var(--card,#fff);z-index:3;padding:4px 0}
+#mathBar button{min-width:38px;padding:5px 8px;border:1px solid #9bb;border-radius:8px;background:#f4f8ff;cursor:pointer;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.camwrap{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}
+.camwrap video{width:100%;display:block;max-height:60vh;object-fit:contain}
+.guide{position:absolute;inset:6% 18%;border:2px dashed rgba(255,255,255,.8);border-radius:6px;pointer-events:none}
+.guide.ok{border-style:solid;border-color:#34a853;box-shadow:0 0 0 3px rgba(52,168,83,.55)}
+#resCanvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;margin-top:8px}
+.warn{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:6px 10px;margin-top:8px;font-size:13px}
+.good{background:#e6f4ea;border:1px solid #34a853;border-radius:8px;padding:6px 10px;margin-top:8px;font-size:13px}
+.rank1{font-weight:700;color:var(--ok)}
+/* ------ ໜ້າຕ່າງສະແດງ/ພິມເຈ້ຍຄຳຕອບ ------ */
+#sheetModal{position:fixed;inset:0;background:rgba(0,0,0,.6);overflow:auto;display:none;padding:10px;z-index:20}
+#sheetModal.on{display:block}
+#sheetModal .panel{max-width:210mm;margin:0 auto 8px;background:#fff;border-radius:10px;padding:10px 12px}
+#sheetModal .chk{display:inline-flex;align-items:center;gap:5px;margin:6px 14px 0 0;font-size:14px;color:#202124}
+#sheetModal .chk input{width:auto}
+#sheetHost{background:#fff;width:min(100%,210mm);margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#sheetHost svg{width:100%;height:auto;display:block}
+.qt textarea.empty{border-color:var(--bad);background:#fdecea}
+.chk2{display:inline-flex;align-items:center;gap:5px;margin:6px 14px 0 0;font-size:14px;color:#202124}
+.chk2 input{width:auto}
+#paperModal{position:fixed;inset:0;background:rgba(0,0,0,.6);overflow:auto;display:none;padding:10px;z-index:20}
+#paperModal.on{display:block}
+#paperModal .panel{max-width:210mm;margin:0 auto 8px;background:#fff;border-radius:10px;padding:10px 12px}
+#paperHost{font-family:'Phetsarath OT','Noto Sans Lao',sans-serif;font-size:12pt;color:#000;line-height:1.45}
+.pv{background:#fff;width:min(100%,210mm);margin:0 auto 10px;padding:14mm;box-sizing:border-box;min-height:280mm;box-shadow:0 2px 12px rgba(0,0,0,.4);break-after:page;page-break-after:always}
+.pv:last-child{break-after:auto;page-break-after:auto}
+.ph{text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:8px;position:relative}
+.ps{font-weight:700;font-size:1.1em}
+.pt{font-weight:700;font-size:1.3em}
+.pm{font-size:.95em}
+.pvb{position:absolute;right:0;top:0;border:2px solid #000;border-radius:8px;padding:1px 12px;font-weight:700;font-size:1.15em}
+.pn{margin-top:6px;text-align:left;font-size:.92em}
+.pn i{display:inline-block;border-bottom:1px dotted #000;min-width:80px}
+.pi{font-size:.82em;margin-top:3px;text-align:left}
+.psec{font-weight:700;margin:8px 0 4px;border-bottom:1px solid #999;break-after:avoid}
+.pq{margin:0 0 7px;break-inside:avoid}
+.pp{color:#555;font-size:.8em}
+.po{margin-left:18px}
+.pbody.c2{column-count:2;column-gap:10mm}
+.pk span{display:inline-block;min-width:3.4em}
+@page paper{size:A4;margin:14mm}
+#repWrap table.rep{border-collapse:collapse;font-size:13px;background:#fff;color:#000}
+#repWrap table.rep th,#repWrap table.rep td{border:1px solid #333;padding:3px 5px;text-align:center}
+#repWrap table.rep td.l{text-align:left;white-space:nowrap}
+#repWrap table.rep th.v{vertical-align:bottom;padding:4px 2px}
+#repWrap table.rep th.v span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap}
+#repWrap .rbad{background:#ffc9c9;color:#b00}
+#repWrap .ravg{background:#ff0}
+#repWrap .rtot{background:#f7a0a0}
+#repWrap .rstat{margin:4px 0 18px;font-size:14px;line-height:1.7;background:#fff;color:#000;padding:6px}
+#repWrap .rhd{text-align:center;font-weight:bold;margin:8px 0 4px;background:#fff;color:#000}
+@media print{
+  body.printrep>main:not(#sheetModal):not(#paperModal){display:block!important}
+  body.printrep>header{display:none!important}
+  body.printrep main>*:not(#t-res){display:none!important}
+  body.printrep #t-res{display:block!important}
+  body.printrep #t-res .card>*:not(#repWrap){display:none!important}
+  body.printrep,body.printrep main{padding:0!important;margin:0!important;background:#fff!important}
+  body.printrep #t-res .card{border:0!important;padding:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+  body.printrep #repWrap{overflow:visible!important;max-height:none!important;border:0!important;margin:0!important;page:rep}
+  body.printrep #repWrap .rpage{margin:0!important}
+  body.printrep #repWrap .rpage:last-child{page-break-after:auto}
+  body.printrep #repWrap .rpage{page-break-after:always}
+  body>*:not(#sheetModal):not(#paperModal){display:none!important}
+  #sheetModal,#paperModal{position:static;background:none;padding:0;overflow:visible}
+  #sheetModal.on,#paperModal.on{display:block!important}
+  #sheetModal:not(.on),#paperModal:not(.on){display:none!important}
+  #sheetModal .panel,#paperModal .panel{display:none}
+  #sheetHost{width:210mm!important;height:297mm;margin:0;box-shadow:none}
+  #sheetHost svg{width:210mm;height:297mm}
+  #paperHost{page:paper;width:auto!important;margin:0}
+  .pv{width:auto!important;padding:0!important;margin:0!important;box-shadow:none!important;min-height:0!important}
+  @page{size:A4;margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>ລະບົບກວດຂໍ້ສອບປະລະໄນ <small id="verTag" style="font-size:11px;opacity:.7">v2026.12.08-c · ກຳລັງໂຫຼດ…</small></h1>
+  <nav>
+    <button data-t="setup" class="on">ຕັ້ງຄ່າ</button>
+    <button data-t="exam">ຂໍ້ສອບ</button>
+    <button data-t="scan">ສະແກນ</button>
+    <button data-t="res">ຄະແນນ</button>
+  </nav>
+</header>
+
+<main>
+<!-- ===================== ຕັ້ງຄ່າ ===================== -->
+<section id="t-setup" class="on">
+  <div class="card">
+    <h2>1. ເຂົ້າລະບົບ</h2>
+    <div id="urlRow"><label>ລິ້ງ Web App (ລົງທ້າຍ /exec) — ໃຊ້ເມື່ອເປີດຈາກ GitHub Pages / ແອັບທີ່ຕິດຕັ້ງ</label>
+    <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <label>ລະຫັດຜ່ານຂອງຄູ (ຄືກັບ API_KEY ທີ່ຕັ້ງໃນ Code.gs)</label>
+    <input id="cfgKey" type="password" autocomplete="current-password">
+    <button class="btn pri" id="btnConnect">ເຂົ້າລະບົບ ແລະ ໂຫຼດຂໍ້ມູນ</button>
+    <button class="btn" id="btnLogout">ອອກຈາກລະບົບ</button>
+    <a id="sheetLink" target="_blank" rel="noopener" hidden>ເປີດ Google Sheets</a>
+    <div id="connMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. ວິຊາ</h2>
+    <div class="grid">
+      <div><label>ລະຫັດວິຊາ (ຕົວເລກ 4 ຫຼັກ)</label><input id="sjCode" inputmode="numeric" maxlength="4" placeholder="1001"></div>
+      <div><label>ຊື່ວິຊາ</label><input id="sjName" placeholder="ຄະນິດສາດ"></div>
+      <div><label>ຊັ້ນ (ປ່ອຍວ່າງ = ທຸກຊັ້ນ)</label><input id="sjGrade" placeholder="ມ.1"></div>
+    </div>
+    <button class="btn pri" id="btnAddSubj">ເພີ່ມ / ອັບເດດວິຊາ</button>
+    <div id="sjList" style="margin-top:8px"></div>
+    <div class="hint">ກົດ "ແກ້ໄຂ" ເພື່ອປ່ຽນຊື່/ຊັ້ນ (ລະຫັດວິຊາປ່ຽນບໍ່ໄດ້ — ຖ້າຜິດໃຫ້ລຶບແລ້ວເພີ່ມໃໝ່). ການລຶບວິຊາບໍ່ລຶບແຖບຄະແນນ Scores_xxx ໃນ Sheet.</div>
+  </div>
+
+  <div class="card">
+    <h2>3. ລາຍຊື່ນັກຮຽນ</h2>
+    <div class="hint">ແຕ່ລະແຖວ: ລະຫັດນັກຮຽນ (6 ຫຼັກ), ຊື່, ນາມສະກຸນ, ຫ້ອງ, ຊັ້ນ, ເພດ (ຍິງ/ຊາຍ), ຕ່າງດ້າວ (ໃສ່ ແມ່ນ ຖ້າເປັນ) — ຄັ່ນດ້ວຍ , ຫຼື Tab (ຄັດລອກຈາກ Excel ມາວາງໄດ້ເລີຍ)</div>
+    <input type="file" id="stFile" accept=".csv,.txt,.tsv">
+    <textarea id="stText" rows="5" placeholder="0101, ສົມຊາຍ, ວົງດາລາ, 1, ມ.1, ຊາຍ&#10;0102, ສົມຫຍິງ, ແກ້ວມະນີ, 1, ມ.1, ຍິງ, ແມ່ນ"></textarea>
+    <button class="btn pri" id="btnImport">ນຳເຂົ້າລາຍຊື່</button>
+    <div id="stMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. ຈັດການນັກຮຽນ (ແກ້ໄຂ / ລຶບ)</h2>
+    <div class="grid">
+      <div><label>ຄົ້ນຫາ (ລະຫັດ ຫຼື ຊື່)</label><input id="smQ" placeholder="ພິມເພື່ອຄົ້ນຫາ"></div>
+      <div><label>ຊັ້ນ</label><select id="smGrade"></select></div>
+      <div><label>ຫ້ອງ</label><select id="smClass"></select></div>
+    </div>
+    <div id="smEdit" hidden style="margin:8px 0;padding:8px;border:1px solid #ccd;border-radius:10px">
+      <div class="grid">
+        <div><label>ລະຫັດ</label><input id="seId" readonly></div>
+        <div><label>ຊື່</label><input id="seFirst"></div>
+        <div><label>ນາມສະກຸນ</label><input id="seLast"></div>
+        <div><label>ຫ້ອງ</label><input id="seCls"></div>
+        <div><label>ຊັ້ນ</label><input id="seGrade"></div>
+        <div><label>ເພດ</label><select id="seGender"><option value="">-</option><option>ຍິງ</option><option>ຊາຍ</option></select></div>
+        <div><label>ຕ່າງດ້າວ</label><select id="seForeign"><option value="">ບໍ່</option><option value="ແມ່ນ">ແມ່ນ</option></select></div>
+      </div>
+      <button class="btn pri" id="btnSeSave">ບັນທຶກການແກ້ໄຂ</button>
+      <button class="btn" id="btnSeCancel">ຍົກເລີກ</button>
+    </div>
+    <button class="btn" id="btnStDel">ລຶບນັກຮຽນທີ່ເລືອກ (ຍ້າຍ / ອອກ)</button>
+    <label style="display:inline-block;margin-left:8px"><input type="checkbox" id="smAll"> ເລືອກທັງໝົດທີ່ສະແດງ</label>
+    <div id="smList" class="scroll" style="margin-top:8px"></div>
+    <div id="smMsg" class="msg"></div>
+    <div class="hint">ສະແດງສູງສຸດ 200 ແຖວ — ໃຊ້ຄົ້ນຫາ/ກອງເພື່ອເຫຼືອຜົນນ້ອຍລົງ. ການລຶບນັກຮຽນບໍ່ລຶບຄະແນນເກົ່າໃນແຖບ Scores_xxx ແຕ່ຈະບໍ່ຖືກນັບໃນການລວມຄະແນນ/ຈັດອັນດັບ.</div>
+  </div>
+</section>
+
+<!-- ===================== ຂໍ້ສອບ ===================== -->
+<section id="t-exam">
+  <div class="card">
+    <h2>1. ຕັ້ງຄ່າຂໍ້ສອບ</h2>
+    <div class="grid">
+      <div><label>ຊັ້ນຮຽນ</label><select id="exGrade"></select></div>
+      <div><label>ວິຊາ</label><select id="exSubject"></select></div>
+      <div><label>ຮອບການສອບ</label><select id="exRound"></select></div>
+      <div><label>ຮູບແບບຕົວເລືອກ</label>
+        <select id="exStyle"><option value="abcd">A B C D E</option><option value="lao">ກ ຂ ຄ ງ ຈ</option></select></div>
+      <div><label>ຈຳນວນຕົວເລືອກຕໍ່ຂໍ້</label>
+        <select id="exNumOpt"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+      <div><label>ຈຳນວນຂໍ້ສອບ (ພິມເປັນເລກ)</label><input id="exCount" type="number" min="1" max="100" inputmode="numeric" placeholder="ເຊັ່ນ 40"></div>
+    </div>
+    <div class="hint">ພິມຈຳນວນຂໍ້ ແລ້ວກົດ Enter — ລະບົບເພີ່ມ/ຫຍໍ້ຂໍ້ໃນຕາຕະລາງໃຫ້ອັດຕະໂນມັດ (1–100 ຂໍ້)</div>
+    <label>ຫົວຂໍ້ (ບໍ່ບັງຄັບ)</label><input id="exTitle" placeholder="ສອບເສັງປະຈຳເດືອນ">
+    <button class="btn" id="btnLoadExam">ໂຫຼດຂໍ້ສອບທີ່ບັນທຶກໄວ້</button>
+    <button class="btn pri" id="btnOld">ນຳຂໍ້ສອບເກົ່າຄືນ (ເລືອກຊັ້ນ / ວິຊາ)</button>
+    <div id="oldBox" hidden style="margin-top:8px;border:1px solid var(--line,#ccd);border-radius:10px;padding:8px">
+      <div class="grid">
+        <div><label>ຊັ້ນຮຽນ</label><select id="oldGrade"></select></div>
+        <div><label>ວິຊາ</label><select id="oldSubj"></select></div>
+      </div>
+      <div id="oldList" style="margin-top:6px"></div>
+      <div class="hint">ກົດ "ນຳມາໃຊ້" ເພື່ອໂຫຼດຄຳຖາມ ແລະ ຄຳຕອບເກົ່າເຂົ້າຕາຕະລາງ ແລ້ວແກ້ໄຂ/ບັນທຶກເປັນຂໍ້ສອບຂອງຮອບທີ່ເລືອກຢູ່ດ້ານເທິງ.</div>
+    </div>
+    <div id="exMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. ອັດໂຫຼດໄຟລ໌ Word (.docx)</h2>
+    <input type="file" id="docxFile" accept=".docx">
+    <div class="hint">
+      ຮູບແບບ: <b>1. ຄຳຖາມ</b> ແລ້ວຕົວເລືອກແຕ່ລະແຖວ <b>A. ...</b> ຫຼື <b>ກ. ...</b><br>
+      ໝາຍຄຳຕອບ: ເຮັດຕົວໜາ/ຂີດກ້ອງເຉພາະຕົວເລືອກທີ່ຖືກ ຫຼື ໃສ່ແຖວຄຳຕອບທ້າຍໄຟລ໌ ເຊັ່ນ <b>ຄຳຕອບ: 1A 2C 3B</b><br>
+      ຫົວບົດ: ແຖວທີ່ຂຶ້ນຕົ້ນດ້ວຍ "ບົດທີ", "ຫົວບົດ", "ພາກທີ" ຈະຖືກໃຊ້ເປັນຊື່ຫົວບົດ. ໄຟລ໌ .doc ເກົ່າ ໃຫ້ Save As ເປັນ .docx ກ່ອນ
+    </div>
+    <div id="parseMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. ກວດ / ແກ້ໄຂ ຂໍ້ສອບ ແລະ ກຳນົດຄະແນນ</h2>
+    <div class="row">
+      <span>ຂໍ້</span>&nbsp;<input id="bkFrom" type="number" min="1" style="width:70px">
+      <span>&nbsp;ເຖິງ&nbsp;</span><input id="bkTo" type="number" min="1" style="width:70px">
+      <span>&nbsp;ຂໍ້ລະ&nbsp;</span><input id="bkPts" type="number" step="0.25" min="0" style="width:80px">
+      <button class="btn" id="btnBulk">ຕັ້ງຄະແນນ</button>
+      <button class="btn" id="btnAddQ">+ ເພີ່ມຂໍ້</button>
+    </div>
+    <div id="mathBar"><span style="align-self:center;font-size:12px;color:#567">ແຊກສູດ (ຄລິກໃນຊ່ອງຄຳຖາມ/ຕົວເລືອກກ່ອນ):</span></div>
+    <div class="scroll" id="qWrap"></div>
+    <div id="qTotal" class="hint"></div>
+    <button class="btn pri" id="btnSaveExam">ບັນທຶກຂໍ້ສອບລົງ Google Sheets</button>
+    <button class="btn" id="btnSheet">ສ້າງເຈ້ຍຄຳຕອບ (ພິມ)</button>
+    <button class="btn" id="btnDocx">ດາວໂຫຼດຂໍ້ສອບເປັນ Word (.docx)</button>
+    <div class="hint">ໄຟລ໌ Word ສຳລັບແກ້ໄຂ: ໃສ່ເຄື່ອງໝາຍຄຳຕອບເປັນຕົວໜາ. ແກ້ໃນ Word ແລ້ວອັດໂຫຼດກັບໃນຂໍ້ 2 ໄດ້ (ໄດ້ສະເພາະຕົ້ນສະບັບ ຊຸດ 1)</div>
+    <div id="saveExMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. ຊຸດຂໍ້ສອບ (ສະຫຼັບຄຳຖາມ/ຕົວເລືອກ) ແລະ ພິມຂໍ້ສອບ</h2>
+    <div class="grid">
+      <div><label>ຈຳນວນຊຸດຂໍ້ສອບ (1–8)</label><input id="vCount" type="number" min="1" max="8" inputmode="numeric" value="1"></div>
+      <div><label>ເລກສຸ່ມ (Seed)</label>
+        <div class="row"><input id="vSeed" type="number" style="width:130px"><button class="btn" id="btnReseed" style="margin:0 0 0 6px">ສຸ່ມໃໝ່</button></div></div>
+    </div>
+    <div class="row">
+      <label class="chk2"><input type="checkbox" id="vShQ" checked> ສະຫຼັບລຳດັບຄຳຖາມ (ພາຍໃນຫົວບົດດຽວກັນ)</label>
+      <label class="chk2"><input type="checkbox" id="vShO" checked> ສະຫຼັບລຳດັບຕົວເລືອກ</label>
+    </div>
+    <div class="hint">ຊຸດ 1 = ຕົ້ນສະບັບ, ຊຸດ 2 ຂຶ້ນໄປ = ສະຫຼັບອັດຕະໂນມັດ. ຖ້າມີຫຼາຍກວ່າ 1 ຊຸດ ເຈ້ຍຄຳຕອບຈະມີແຖວ "ຊຸດຂໍ້ສອບ" ໃຫ້ນັກຮຽນທາສີ ແລະ ລະບົບກວດດ້ວຍຄຳຕອບຂອງຊຸດນັ້ນ.
+      ຖ້າມີຕົວເລືອກແບບ "ທັງ ກ ແລະ ຂ ຖືກ" ຄວນປິດ "ສະຫຼັບຕົວເລືອກ". ຫຼັງບັນທຶກ ແລະ ພິມແລ້ວ ຢ່າປ່ຽນເລກສຸ່ມ/ຄຳຖາມ.</div>
+    <div class="scroll" id="vKeyWrap" style="margin-top:8px;max-height:40vh"></div>
+    <button class="btn pri" id="btnPaper">ເບິ່ງຕົວຢ່າງ / ພິມຂໍ້ສອບ</button>
+    <button class="btn" id="btnSaveExam2">ບັນທຶກຂໍ້ສອບ (ລວມຊຸດ)</button>
+    <div id="vMsg" class="msg"></div>
+  </div>
+</section>
+
+<!-- ===================== ສະແກນ ===================== -->
+<section id="t-scan">
+  <div class="card">
+    <h2>ສະແກນເຈ້ຍຄຳຕອບ</h2>
+    <label>ເລືອກຂໍ້ສອບທີ່ຈະກວດ</label>
+    <select id="scExam"></select>
+    <div class="row">
+      <label class="btn pri" style="margin-top:6px">ຖ່າຍຮູບດ້ວຍກ້ອງ<input type="file" id="scFile" accept="image/*" capture="environment" hidden></label>
+      <label class="btn" style="margin-top:6px">ເລືອກໄຟລ໌ຮູບຈາກເຄື່ອງ<input type="file" id="scFile2" accept="image/*" hidden></label>
+      <button class="btn" id="btnCam">ເປີດກ້ອງສົດ</button>
+      <button class="btn pri" id="btnCap" disabled>ຖ່າຍ ແລະ ກວດດຽວນີ້</button>
+    </div>
+    <div class="camwrap" id="camWrap" hidden><video id="cam" playsinline muted autoplay></video><canvas id="camOv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="guide" id="guide"></div></div>
+    <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="autoScan" checked style="width:auto"> ກວດອັດຕະໂນມັດເມື່ອກ້ອງເຫັນເຈ້ຍນິ່ງ (ກອບຂຽວ = ພ້ອມກວດ)</label>
+    <div id="liveMsg" class="hint"></div>
+    <div class="hint">ຖ່າຍໃຫ້ເຫັນເຈ້ຍທັງແຜ່ນ ລວມທັງສີ່ມຸມດຳ, ແສງພໍ, ວາງເຈ້ຍຮາບ. ໃນມືຖື ກົດ "ຖ່າຍຮູບດ້ວຍກ້ອງ"; ໃນຄອມ ກົດ "ເລືອກໄຟລ໌ຮູບຈາກເຄື່ອງ" (ຮູບທີ່ຖ່າຍ ຫຼື ສະແກນເປັນ JPG/PNG) — ກ້ອງສົດອາດໃຊ້ບໍ່ໄດ້ໃນບາງເຄື່ອງ</div>
+    <div id="cvMsg" class="hint"></div>
+    <div id="qBox" class="hint"></div>
+  </div>
+
+  <div class="card" id="resCard" hidden>
+    <h2>ຜົນການກວດ</h2>
+    <div class="grid2">
+      <div><label>ລະຫັດນັກຮຽນ (ແກ້ໄດ້)</label><input id="resId" inputmode="numeric" maxlength="4"><div id="resName" class="hint"></div></div>
+      <div><label>ຄະແນນ (ແກ້ໄດ້)</label><input id="resScore" type="number" step="0.25"><div id="resMax" class="hint"></div></div>
+    </div>
+    <div id="verRow" hidden><label>ຊຸດຂໍ້ສອບ (ອ່ານຈາກເຈ້ຍ — ແກ້ໄດ້)</label><select id="resVer"></select></div>
+    <div id="resInfo"></div>
+    <canvas id="resCanvas"></canvas>
+    <div class="hint">ສີຂຽວ = ຕອບຖືກ, ສີແດງ = ຕອບຜິດ, ວົງສີຟ້າ = ຄຳຕອບທີ່ຖືກ</div>
+    <div class="row">
+      <button class="btn pri" id="btnSaveScore">ບັນທຶກຄະແນນ</button>
+      <button class="btn" id="btnNext">ໃບຕໍ່ໄປ</button>
+    </div>
+    <div id="saveMsg" class="msg"></div>
+    <div id="roundMsg" class="hint"></div>
+  </div>
+</section>
+
+<!-- ===================== ຄະແນນ ===================== -->
+<section id="t-res">
+  <div class="card">
+    <h2>ເບິ່ງຄະແນນລາຍເດືອນ</h2>
+    <div class="chips" id="rsChips"></div>
+    <div class="grid">
+      <div><label>ຊັ້ນ</label><select id="rsGrade"></select></div>
+      <div><label>ຫ້ອງ</label><select id="rsClass"></select></div>
+      <div><label>ຄົ້ນຫາ (ລະຫັດ / ຊື່)</label><input id="rsSearch"></div>
+    </div>
+    <button class="btn" id="btnRebuild">ລວມຄະແນນ ແລະ ບັນທຶກລົງ Sheet</button>
+    <div class="grid" style="margin-top:8px">
+      <div><label>ເກນຜ່ານ (ຄະແນນຕໍ່ວິຊາ / ສະເລ່ຍ)</label><input id="repPass" type="number" step="0.5" value="5"></div>
+    </div>
+    <div class="grid" style="margin-top:8px"><div><label>ທິດທາງເຈ້ຍ (ພິມ / PDF)</label><select id="repOri"><option value="landscape">ແນວນອນ</option><option value="portrait">ແນວຕັ້ງ</option></select></div></div>
+    <button class="btn pri" id="btnClassRep">ໃບລາຍງານຄະແນນລວມຫ້ອງ (ຕາມແບບຕາຕະລາງ)</button>
+    <button class="btn" id="btnRepPdf">ດາວໂຫຼດ PDF</button>
+    <button class="btn" id="btnRepXlsx">ດາວໂຫຼດ Excel</button>
+    <button class="btn" id="btnRepPrint">ພິມ</button>
+    <div class="hint">ເລືອກຊັ້ນ/ຫ້ອງກ່ອນ (ບໍ່ເລືອກ = ທຸກຫ້ອງ). ສະຖິຕິຍິງ/ຊາຍ ໃຊ້ຂໍ້ມູນ "ເພດ" ຈາກລາຍຊື່ນັກຮຽນ.</div>
+    <div id="repWrap" class="scroll" style="margin-top:8px"></div>
+    <div id="rsMsg" class="msg"></div>
+    <div class="scroll" id="rsWrap" style="margin-top:8px"></div>
+  </div>
+</section>
+</main>
+
+<!-- ໜ້າຕ່າງພິມຂໍ້ສອບ -->
+<div id="paperModal">
+  <div class="panel">
+    <div class="row">
+      <button class="btn pri" id="btnPaperPrint">ພິມຂໍ້ສອບ</button>
+      <button class="btn pri" id="btnPaperPdf">ດາວໂຫຼດ PDF</button>
+      <button class="btn" id="btnPaperDocx">ດາວໂຫຼດເປັນ Word</button>
+      <button class="btn" id="btnPaperClose">ປິດ</button>
+    </div>
+    <div class="grid">
+      <div><label>ຈຳນວນສຳເນົາຕໍ່ຊຸດ</label><input id="pCopies" type="number" min="1" max="200" value="1"></div>
+      <div><label>ຂະໜາດຕົວອັກສອນ</label><select id="pFont"><option value="11">11 pt</option><option value="12" selected>12 pt</option><option value="14">14 pt</option></select></div>
+    </div>
+    <div class="row">
+      <label class="chk2"><input type="checkbox" id="pPts"> ສະແດງຄະແນນຕໍ່ຂໍ້</label>
+      <label class="chk2"><input type="checkbox" id="pCols"> ຈັດ 2 ຖັນ</label>
+      <label class="chk2"><input type="checkbox" id="pKey"> ພິມໜ້າຄຳຕອບ (ສຳລັບຄູ)</label>
+      <label class="chk2"><input type="checkbox" id="pMark"> ໝາຍຄຳຕອບ (ຕົວໜາ) ໃນໄຟລ໌ Word</label>
+    </div>
+    <div id="pInfo" class="hint"></div>
+    <div id="pDlMsg" class="msg"></div>
+    <div class="hint">ຕອນພິມ ເລືອກ A4. ໜ້າຄຳຕອບຢູ່ໜ້າສຸດທ້າຍ ໃຫ້ແຍກເກັບ ຢ່າແຈກນັກຮຽນ</div>
+  </div>
+  <div id="paperHost"></div>
+</div>
+
+<!-- ໜ້າຕ່າງເຈ້ຍຄຳຕອບ -->
+<div id="sheetModal">
+  <div class="panel">
+    <div class="row">
+      <button class="btn pri" id="btnPrint">ພິມ</button>
+      <button class="btn pri" id="btnSheetPdf">ດາວໂຫຼດ PDF</button>
+      <button class="btn" id="btnSaveLayout">ບັນທຶກຮູບແບບກັບຂໍ້ສອບ</button>
+      <button class="btn" id="btnCloseSheet">ປິດ</button>
+    </div>
+    <div class="grid">
+      <div><label>ຊື່ໂຮງຮຽນ (ບໍ່ບັງຄັບ)</label><input id="lySchool"></div>
+      <div><label>ຫົວຂໍ້ເຈ້ຍ</label><input id="lyTitle"></div>
+      <div><label>ຈຳນວນຂໍ້ຕໍ່ຖັນ</label><select id="lyRows"><option>10</option><option>15</option><option>20</option><option>25</option></select></div>
+      <div><label>ຂະໜາດວົງທາສີ</label><select id="lyR"><option value="2">ນ້ອຍ</option><option value="2.2">ປົກກະຕິ</option><option value="2.5">ໃຫຍ່</option></select></div>
+      <div><label>ຊູມເບິ່ງລາຍລະອຽດ</label><select id="lyZoom"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></div>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="lySep"> ເສັ້ນແບ່ງທຸກ 5 ຂໍ້</label>
+      <label class="chk"><input type="checkbox" id="lyDate"> ຊ່ອງວັນທີສອບ</label>
+      <label class="chk"><input type="checkbox" id="lySign"> ຊ່ອງລາຍເຊັນຜູ້ຄຸມສອບ</label>
+      <label class="chk"><input type="checkbox" id="lyHelp"> ວິທີທາສີຄຳຕອບ</label>
+    </div>
+    <div id="lyInfo" class="hint"></div>
+    <div class="hint">ຫຼັງປ່ຽນຮູບແບບ ຕ້ອງກົດ "ບັນທຶກຮູບແບບກັບຂໍ້ສອບ" ກ່ອນພິມ ເພື່ອໃຫ້ການສະແກນໃຊ້ຮູບແບບດຽວກັນ. ຕອນພິມ: A4, Scale 100%, ປິດ Headers/Footers</div>
+    <div id="lyMsg" class="msg"></div>
+  </div>
+  <div id="sheetHost"></div>
+</div>
+
+<script>
+(function(){var errs=[];window.addEventListener('error',function(e){
+var info='';try{var L=document.documentElement.outerHTML.split('\n'),n=e.lineno||0,c=e.colno||0;
+var show=function(x){return String(x||'').replace(/[^\x20-\x7e]/g,function(ch){return '\\u'+('0000'+ch.charCodeAt(0).toString(16)).slice(-4);}).slice(0,160);};
+info=' | L'+(n-1)+':'+show(L[n-2])+' | L'+n+'(c'+c+'):'+show(L[n-1])+' | L'+(n+1)+':'+show(L[n]);}catch(x){}
+errs.push((e.message||'error')+' @'+(e.lineno||'?')+info);});
+setTimeout(function(){var t=document.getElementById('verTag');
+if(t&&t.textContent.indexOf('\u0e81\u0eb3\u0ea5\u0eb1\u0e87')>=0){t.style.cssText='display:block;font-size:12px;color:#ffd0d0;opacity:1;white-space:pre-wrap';
+t.textContent='\u26a0 \u0ec2\u0e84\u0ec9\u0e94\u0eab\u0ebc\u0eb1\u0e81\u0ec0\u0ea5\u0eb5\u0ec8\u0ea1\u0e9a\u0ecd\u0ec8\u0ec4\u0e94\u0ec9: '+(errs.join(' | ')||'no error event')+' | '+navigator.userAgent.slice(0,90);}},1500);})();
+</script>
+<script>
+(function(){
+'use strict';
+/* ============================== ຄ່າຄົງທີ່ ============================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* ແຖບນຳທາງ — ຜູກກ່ອນສຸດ ເພື່ອໃຫ້ປຸ່ມທຳງານ ເຖິງວ່າສ່ວນອື່ນຈະມີຂໍ້ຜິດພາດ */
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));
+  try{if(b.dataset.t==='scan')initScan();if(b.dataset.t==='res')initRes();}catch(e){showErr(e.message);}
+});
+function showErr(msg,line){
+  let d=document.getElementById('errBanner');
+  if(!d){d=document.createElement('div');d.id='errBanner';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;padding:8px 12px;font-size:13px;white-space:pre-wrap;max-height:30vh;overflow:auto';
+    d.onclick=()=>d.remove();document.body.appendChild(d);}
+  const vt=document.getElementById('verTag');if(vt){vt.style.cssText='font-size:12px;color:#ffd0d0;opacity:1;display:block;white-space:pre-wrap';vt.textContent='⚠ '+msg+(line?' [ແຖວ '+line+']':'');}
+  d.textContent='⚠ ມີຂໍ້ຜິດພາດ (ກົດເພື່ອປິດ, ແລະ ສົ່ງຮູບນີ້ໃຫ້ຜູ້ພັດທະນາ): '+msg+(line?' [ແຖວ '+line+']':'');
+}
+window.addEventListener('error',e=>showErr(e.message+' @'+(e.filename||'').split('/').pop().slice(-20),e.lineno));
+window.__okLoaded=false;
+window.addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
+const ROUNDS=[{key:'M9',label:'ເດືອນ 9'},{key:'M10',label:'ເດືອນ 10'},{key:'M11',label:'ເດືອນ 11'},{key:'M12',label:'ເດືອນ 12'},
+ {key:'S1',label:'ສອບເສັງພາກຮຽນ 1'},{key:'M2',label:'ເດືອນ 2'},{key:'M3',label:'ເດືອນ 3'},{key:'M4',label:'ເດືອນ 4'},
+ {key:'M5',label:'ເດືອນ 5'},{key:'S2',label:'ສອບເສັງພາກຮຽນ 2'}];
+const LETTERS={abcd:['A','B','C','D','E'],lao:['ກ','ຂ','ຄ','ງ','ຈ']};
+const LETTER_IDX={A:0,B:1,C:2,D:3,E:4,'ກ':0,'ຂ':1,'ຄ':2,'ງ':3,'ຈ':4};
+const ID_DIGITS=6, SUBJ_DIGITS=4, MAXQ=100, FILL_T=0.45, PXMM=4;
+const CV_URL='https:\/\/docs.opencv.org/4.8.0/opencv.js';
+
+/* ຕຳແໜ່ງທຸກຢ່າງເທິງເຈ້ຍ A4 (ມິນລິແມັດ) — ໃຊ້ຮ່ວມກັນທັງຕອນພິມ ແລະ ຕອນສະແກນ */
+const G={
+  fid:[[15,15],[195,15],[195,282],[15,282]],           /* ຈຸດສູນກາງຂອງເຄື່ອງໝາຍມຸມ (ຂະໜາດ 10x10) */
+  idCol:{x0:30,y0:74,dx:7,dy:5},
+  subCol:{x0:105,y0:74,dx:7,dy:5},
+  r:2.2, rIn:1.4,
+  ans:{x0:16,y0:140,rowH:5.4,colW:44,rows:25,optX:11,optDx:7},
+  ver:{x0:144,y:118.5,dx:6}
+};
+const LAYOUT_DEFAULT={school:'',rows:25,r:2.2,sep:true,date:false,sign:false,help:true,ver:1,shQ:true,shO:true,seed:12345};
+function layoutOf(ex){return Object.assign({},LAYOUT_DEFAULT,(ex&&ex.layout)||{});}
+/* ຕຳແໜ່ງວົງຄຳຕອບ ຄິດຈາກຮູບແບບທີ່ບັນທຶກກັບຂໍ້ສອບ (ຄ່າເລີ່ມຕົ້ນ = ແບບເກົ່າ ຈຶ່ງໃຊ້ກັບເຈ້ຍທີ່ພິມໄວ້ແລ້ວໄດ້) */
+function ansGeom(ex){
+  const L=layoutOf(ex),nq=Math.max(1,(ex&&ex.numQ)||(ex&&ex.questions&&ex.questions.length)||1);
+  let rows=Math.round(+L.rows)||25;
+  rows=Math.max(Math.ceil(nq/4),Math.min(25,rows));
+  const r=+L.r||2.2;
+  return {x0:16,y0:140,rows:rows,rowH:Math.min(7,135/rows),colW:44,optX:11,optDx:7,cols:Math.ceil(nq/rows),r:r,rIn:r*0.64};
+}
+
+/* ================= ຊຸດຂໍ້ສອບ: ສະຫຼັບຄຳຖາມ/ຕົວເລືອກ ແບບກຳນົດໄດ້ (ເລກສຸ່ມດຽວກັນ = ຜົນດຽວກັນສະເໝີ) ================= */
+function versionsOf(ex){return Math.max(1,Math.min(8,Math.round(+layoutOf(ex).ver)||1));}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuf(arr,rnd){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+function verSpec(ex){
+  const L=layoutOf(ex),qs=ex.questions||null,key=ex.key||null;
+  const n=ex.numQ||(qs?qs.length:(key?key.length:0)),secs=[];
+  for(let i=0;i<n;i++)secs.push(qs&&qs[i]?(qs[i].section||''):(key&&key[i]?(key[i].s||''):''));
+  return {n:n,no:ex.numOpt,secs:secs,seed:Math.round(+L.seed)||12345,shQ:!!L.shQ,shO:!!L.shO};
+}
+/* ຄືນ qOrder (ຕຳແໜ່ງໃໝ່ → ຂໍ້ເດີມ) ແລະ optPerm[ຂໍ້ເດີມ][ຕຳແໜ່ງໃໝ່] = ຕົວເລືອກເດີມ */
+function buildVersion(spec,v){
+  const n=spec.n,no=spec.no,ident=[],optId=()=>{const a=[];for(let k=0;k<no;k++)a.push(k);return a;};
+  for(let i=0;i<n;i++)ident.push(i);
+  if(v<=1)return {qOrder:ident.slice(),optPerm:ident.map(optId)};
+  const rnd=mulberry(spec.seed*1000+v*7919);
+  let qOrder=ident.slice();
+  if(spec.shQ){
+    qOrder=[];let i=0;
+    while(i<n){let j=i;while(j<n&&spec.secs[j]===spec.secs[i])j++;qOrder=qOrder.concat(shuf(ident.slice(i,j),rnd));i=j;}
+  }
+  const optPerm=ident.map(()=>spec.shO?shuf(optId(),rnd):optId());
+  return {qOrder:qOrder,optPerm:optPerm};
+}
+function baseKey(ex){
+  if(ex.questions)return ex.questions.map(q=>({a:q.answer,p:+q.points||0}));
+  return (ex.key||[]).map(k=>({a:k.a,p:+k.p||0}));
+}
+function keyFor(ex,v){
+  const base=baseKey(ex);
+  if(!(versionsOf(ex)>1)||v<=1)return base;
+  const vv=buildVersion(verSpec(ex),v);
+  return vv.qOrder.map(o=>{const b=base[o];return {a:b.a<0?-1:vv.optPerm[o].indexOf(b.a),p:b.p};});
+}
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const say=(el,msg,ok)=>{el.textContent=msg;el.className='msg '+(ok===false?'bad':'ok');};
+const roundLabel=k=>(ROUNDS.find(r=>r.key===k)||{}).label||k;
+
+/* ============================== ສະຖານະ ============================== */
+const LS={m:{},get:function(k){try{var v=window.localStorage.getItem(k);return v===null?(this.m[k]===undefined?null:this.m[k]):v;}catch(e){return this.m[k]===undefined?null:this.m[k];}},set:function(k,v){this.m[k]=v;try{window.localStorage.setItem(k,v);}catch(e){}}};
+let cfg=JSON.parse(LS.get('omr_cfg')||'{}');
+let DB=JSON.parse(LS.get('omr_db')||'null')||{students:[],subjects:[],exams:[]};
+let EX={questions:[],layout:{}};
+const examCache={};
+
+/* ============================== API ============================== */
+function api(action,payload){
+  return new Promise((resolve,reject)=>{
+    const done=s=>{
+      let j;try{j=JSON.parse(s);}catch(e){return reject(new Error('ຕອບກັບຈາກເຊີບເວີບໍ່ຖືກຕ້ອງ (ກວດລິ້ງ /exec ແລະ ວ່າ Deploy ເປັນ Anyone)'));}
+      if(!j.ok){const er=new Error(j.error||'ຜິດພາດ');er.auth=(j.code==='auth');return reject(er);}
+      resolve(j);
+    };
+    const fail=err=>{
+      const msg=String(err&&err.message||err||'');
+      const er=new Error(msg||'ເຊື່ອມຕໍ່ບໍ່ໄດ້');
+      er.network=(!navigator.onLine)||/network|fetch|connect|timeout|offline|ເຊື່ອມຕໍ່/i.test(msg);
+      reject(er);
+    };
+    const body=JSON.stringify(Object.assign({key:cfg.key,action:action},payload||{}));
+    if(window.google&&google.script&&google.script.run){
+      return google.script.run.withSuccessHandler(done).withFailureHandler(fail).api(body);
+    }
+    if(!cfg.url)return reject(new Error('ໃສ່ລິ້ງ Web App (/exec) ໃນແຖບຕັ້ງຄ່າກ່ອນ'));
+    fetch(cfg.url,{method:'POST',body:body,redirect:'follow'}).then(r=>r.text()).then(done,fail);
+  });
+}
+
+/* ============================== ແຖບນຳທາງ ============================== */
+
+
+/* ============================== ຕັ້ງຄ່າ ============================== */
+$('#cfgKey').value=cfg.key||'';$('#cfgUrl').value=cfg.url||'';
+if(window.google&&google.script&&google.script.run)$('#urlRow').hidden=true;
+$('#btnConnect').onclick=()=>{
+  cfg={key:$('#cfgKey').value.trim(),url:$('#cfgUrl').value.trim()};
+  LS.set('omr_cfg',JSON.stringify(cfg));
+  loadInit();
+};
+$('#btnLogout').onclick=()=>{cfg={};LS.set('omr_cfg','{}');$('#cfgKey').value='';$('#cfgUrl').value='';say($('#connMsg'),'ອອກຈາກລະບົບແລ້ວ');};
+async function loadInit(){
+  const m=$('#connMsg');
+  try{
+    say(m,'ກຳລັງເຊື່ອມຕໍ່...');
+    const j=await api('getInit');
+    DB={students:j.students,subjects:j.subjects,exams:j.exams};
+    try{LS.set('omr_db',JSON.stringify(DB));}catch(e){}
+    const a=$('#sheetLink');a.href=j.sheetUrl;a.hidden=false;
+    say(m,`ເຊື່ອມຕໍ່ສຳເລັດ — ນັກຮຽນ ${DB.students.length} ຄົນ, ວິຊາ ${DB.subjects.length}, ຂໍ້ສອບ ${DB.exams.length}`);
+  }catch(e){say(m,e.message,false);}
+  refreshAll();
+}
+
+/* ===== ເລືອກຊັ້ນຮຽນ → ກອງວິຊາ (ໃຊ້ຮ່ວມກັນລະຫວ່າງ "ຕັ້ງຄ່າ" ແລະ "ອັດໂຫຼດໄຟລ໌") ===== */
+const DEF_GRADES=['ມ.1','ມ.2','ມ.3','ມ.4','ມ.5','ມ.6','ມ.7'];
+function allGrades(){
+  const set=new Set(DEF_GRADES);
+  DB.subjects.forEach(x=>{if(x.grade)set.add(x.grade);});
+  DB.students.forEach(x=>{if(x.grade)set.add(x.grade);});
+  return [...set];
+}
+function fillGradeSubj(keepGrade){
+  const grades=allGrades();
+  const gh='<option value="__all">ທຸກຊັ້ນ</option>'+grades.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+  const g=keepGrade!==undefined?keepGrade:($('#exGrade').value||'__all');
+  $('#exGrade').innerHTML=gh;$('#exGrade').value=grades.includes(g)||g==='__all'?g:'__all';
+  fillSubjOptions();
+}
+function fillSubjOptions(){
+  const g=$('#exGrade').value,cur=$('#exSubject').value;
+  const list=DB.subjects.filter(x=>g==='__all'||!x.grade||x.grade===g);
+  const h=list.map(s=>`<option value="${esc(s.code)}">${esc(s.code)} — ${esc(s.name)} ${s.grade?'('+esc(s.grade)+')':''}</option>`).join('');
+  $('#exSubject').innerHTML=h;
+  if(list.some(x=>x.code===cur))$('#exSubject').value=cur;
+}
+$('#exGrade').onchange=fillSubjOptions;
+
+
+/* ============================== ຈັດການວິຊາ ແລະ ນັກຮຽນ ============================== */
+function renderSubjList(){
+  const L=$('#sjList');
+  if(!DB.subjects.length){L.innerHTML='<div class="hint">ຍັງບໍ່ມີວິຊາ</div>';return;}
+  L.innerHTML='<table style="width:100%;border-collapse:collapse">'+DB.subjects.map(s=>
+    '<tr style="border-bottom:1px solid #eef"><td style="padding:5px"><b>'+esc(s.code)+'</b></td><td>'+esc(s.name)+'</td><td>'+(s.grade?esc(s.grade):'<span class="hint">ທຸກຊັ້ນ</span>')+'</td>'+
+    '<td style="text-align:right;white-space:nowrap"><button class="btn" data-sedit="'+esc(s.code)+'">ແກ້ໄຂ</button> <button class="btn" data-sdel="'+esc(s.code)+'" style="color:#b00">ລຶບ</button></td></tr>').join('')+'</table>';
+}
+$('#sjList').onclick=async e=>{
+  const ed=e.target.closest('[data-sedit]'),del=e.target.closest('[data-sdel]');
+  if(ed){const s=DB.subjects.find(x=>x.code===ed.dataset.sedit);if(!s)return;
+    $('#sjCode').value=s.code;$('#sjName').value=s.name;$('#sjGrade').value=s.grade||'';$('#sjName').focus();
+    say($('#connMsg'),'ແກ້ໄຂຊື່/ຊັ້ນ ແລ້ວກົດ "ເພີ່ມ / ອັບເດດວິຊາ"');}
+  if(del){const s=DB.subjects.find(x=>x.code===del.dataset.sdel);if(!s)return;
+    if(!confirm('ລຶບວິຊາ '+s.code+' '+s.name+' ?\n(ແຖບຄະແນນ Scores_'+s.code+' ໃນ Sheet ຈະບໍ່ຖືກລຶບ)'))return;
+    try{await api('deleteSubject',{code:s.code});await loadInit();}catch(er){say($('#connMsg'),er.message,false);}}
+};
+let smSel=new Set();
+function smFiltered(){
+  const q=$('#smQ').value.trim().toLowerCase(),g=$('#smGrade').value,c=$('#smClass').value;
+  return DB.students.filter(s=>(!g||s.grade===g)&&(!c||s.cls===c)&&(!q||(s.id+' '+s.first+' '+s.last).toLowerCase().includes(q)));
+}
+function renderStuMgr(){
+  const gs=[...new Set(DB.students.map(s=>s.grade).filter(Boolean))].sort(),cs=[...new Set(DB.students.map(s=>s.cls).filter(Boolean))].sort();
+  const g0=$('#smGrade').value,c0=$('#smClass').value;
+  $('#smGrade').innerHTML='<option value="">ທຸກຊັ້ນ</option>'+gs.map(x=>'<option>'+esc(x)+'</option>').join('');
+  $('#smClass').innerHTML='<option value="">ທຸກຫ້ອງ</option>'+cs.map(x=>'<option>'+esc(x)+'</option>').join('');
+  $('#smGrade').value=gs.includes(g0)?g0:'';$('#smClass').value=cs.includes(c0)?c0:'';
+  smSel=new Set([...smSel].filter(id=>DB.students.some(s=>s.id===id)));
+  drawStuList();
+}
+function drawStuList(){
+  const all=smFiltered(),list=all.slice(0,200);
+  $('#smList').innerHTML=list.length?'<table style="width:100%;border-collapse:collapse;font-size:14px">'+list.map(s=>
+    '<tr style="border-bottom:1px solid #eef"><td style="padding:4px"><input type="checkbox" data-sc="'+esc(s.id)+'"'+(smSel.has(s.id)?' checked':'')+'></td><td><b>'+esc(s.id)+'</b></td><td>'+esc(s.first)+' '+esc(s.last)+'</td><td>'+esc(s.grade)+' '+esc(s.cls)+'</td><td>'+esc(s.gender||'')+(s.foreign?' · ຕ່າງດ້າວ':'')+'</td><td><button class="btn" data-se="'+esc(s.id)+'">ແກ້ໄຂ</button></td></tr>').join('')+'</table>'
+    +(all.length>200?'<div class="hint">ມີ '+all.length+' ຄົນ ສະແດງ 200 ຄົນທຳອິດ</div>':''):'<div class="hint">ບໍ່ມີນັກຮຽນ</div>';
+}
+['#smQ'].forEach(i=>$(i).oninput=drawStuList);
+['#smGrade','#smClass'].forEach(i=>$(i).onchange=drawStuList);
+$('#smAll').onchange=()=>{smFiltered().slice(0,200).forEach(s=>{$('#smAll').checked?smSel.add(s.id):smSel.delete(s.id);});drawStuList();};
+$('#smList').onclick=e=>{
+  const cb=e.target.closest('[data-sc]');
+  if(cb){cb.checked?smSel.add(cb.dataset.sc):smSel.delete(cb.dataset.sc);return;}
+  const ed=e.target.closest('[data-se]');
+  if(ed){const s=DB.students.find(x=>x.id===ed.dataset.se);if(!s)return;
+    $('#seId').value=s.id;$('#seFirst').value=s.first;$('#seLast').value=s.last;$('#seCls').value=s.cls;$('#seGrade').value=s.grade;
+    $('#seGender').value=s.gender||'';$('#seForeign').value=s.foreign||'';$('#smEdit').hidden=false;$('#smEdit').scrollIntoView({block:'center'});}
+};
+$('#btnSeCancel').onclick=()=>{$('#smEdit').hidden=true;};
+$('#btnSeSave').onclick=async()=>{
+  const m=$('#smMsg');
+  const st={id:$('#seId').value,first:$('#seFirst').value.trim(),last:$('#seLast').value.trim(),cls:$('#seCls').value.trim(),grade:$('#seGrade').value.trim(),gender:$('#seGender').value,foreign:$('#seForeign').value};
+  if(!st.first)return say(m,'ຕ້ອງມີຊື່',false);
+  try{say(m,'ກຳລັງບັນທຶກ...');await api('saveStudents',{students:[st]});$('#smEdit').hidden=true;await loadInit();say(m,'ບັນທຶກແລ້ວ ✓');}catch(e){say(m,e.message,false);}
+};
+$('#btnStDel').onclick=async()=>{
+  const m=$('#smMsg'),ids=[...smSel];
+  if(!ids.length)return say(m,'ຍັງບໍ່ໄດ້ເລືອກນັກຮຽນ',false);
+  if(!confirm('ລຶບນັກຮຽນ '+ids.length+' ຄົນ ອອກຈາກລະບົບ? (ຄະແນນເກົ່າໃນ Scores_xxx ຈະຍັງຢູ່)'))return;
+  try{say(m,'ກຳລັງລຶບ...');const j=await api('deleteStudents',{ids:ids});smSel.clear();await loadInit();say(m,'ລຶບແລ້ວ '+(j.deleted||ids.length)+' ຄົນ ✓');}catch(e){say(m,e.message,false);}
+};
+
+function refreshAll(){
+  renderSubjList();renderStuMgr();
+  fillGradeSubj();
+  $('#exRound').innerHTML=ROUNDS.map(r=>`<option value="${r.key}">${r.label}</option>`).join('');
+  $('#stMsg').textContent=DB.students.length?`ມີນັກຮຽນໃນລະບົບແລ້ວ ${DB.students.length} ຄົນ`:'';
+}
+$('#btnAddSubj').onclick=async()=>{
+  const code=$('#sjCode').value.trim(),name=$('#sjName').value.trim(),grade=$('#sjGrade').value.trim();
+  if(!/^\d{4}$/.test(code))return alert('ລະຫັດວິຊາຕ້ອງເປັນຕົວເລກ 4 ຫຼັກ (ເພາະພິມເປັນຊ່ອງທາສີໃນເຈ້ຍຄຳຕອບ)');
+  if(!name)return alert('ໃສ່ຊື່ວິຊາ');
+  try{await api('saveSubjects',{subjects:[{code,name,grade}]});$('#sjCode').value=$('#sjName').value='';await loadInit();}
+  catch(e){alert(e.message);}
+};
+function parseStudents(text){
+  const out=[],bad=[];
+  text.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
+    const r=l.split(/\t|,|;/).map(x=>x.trim());
+    if(i===0&&/ລະຫັດ|^id$/i.test(r[0]))return;
+    if(r.length<3){bad.push(l);return;}
+    let id=r[0];if(/^\d+$/.test(id))id=id.padStart(ID_DIGITS,'0');
+    if(!new RegExp('^\\d{'+ID_DIGITS+'}$').test(id)){bad.push(l);return;}
+    out.push({id:id,first:r[1],last:r[2],cls:r[3]||'',grade:r[4]||'',gender:/^(ຍ|f)/i.test(r[5]||'')?'ຍິງ':/^(ຊ|m)/i.test(r[5]||'')?'ຊາຍ':'',foreign:/^(ແມ່ນ|ຕ່າງດ້າວ|y|yes|1|x)/i.test(r[6]||'')?'ແມ່ນ':''});
+  });
+  return {out,bad};
+}
+$('#stFile').onchange=async e=>{const f=e.target.files[0];if(f)$('#stText').value=await f.text();};
+$('#btnImport').onclick=async()=>{
+  const m=$('#stMsg'),{out,bad}=parseStudents($('#stText').value);
+  if(!out.length)return say(m,'ບໍ່ພົບແຖວທີ່ຖືກຕ້ອງ (ລະຫັດນັກຮຽນຕ້ອງເປັນຕົວເລກ '+ID_DIGITS+' ຫຼັກ)',false);
+  try{
+    say(m,'ກຳລັງບັນທຶກ '+out.length+' ຄົນ...');
+    const j=await api('saveStudents',{students:out});
+    say(m,`ນຳເຂົ້າແລ້ວ: ເພີ່ມ ${j.added}, ອັບເດດ ${j.updated}`+(bad.length?` — ຂ້າມ ${bad.length} ແຖວທີ່ຮູບແບບຜິດ`:''));
+    await loadInit();
+  }catch(e){say(m,e.message,false);}
+};
+
+/* ============================== ຂໍ້ສອບ: ຕົວແກ້ໄຂ ============================== */
+function curNo(){return +$('#exNumOpt').value;}
+function renderQ(){
+  const no=curNo(),L=LETTERS[$('#exStyle').value];
+  EX.questions.forEach(q=>{if(q.answer>=no)q.answer=-1;});
+  let h='<table class="qt"><thead><tr><th>#</th><th>ຄຳຖາມ</th><th>ຕົວເລືອກ</th><th>ຄຳຕອບ</th><th>ຄະແນນ</th><th></th></tr></thead><tbody>';
+  EX.questions.forEach((q,i)=>{
+    h+=`<tr><td>${i+1}</td>`+
+       `<td><textarea rows="2" data-i="${i}" data-f="text" class="${(q.text||'').trim()?'':'empty'}">${esc(q.text)}</textarea><div class="mprev" data-p="${i}" style="display:none;font-size:13px;color:#345;background:#f4f8ff;border-radius:6px;padding:4px 6px;margin-top:3px"></div></td><td>`;
+    for(let o=0;o<no;o++)h+=`<div class="opt"><b>${L[o]}</b><div><input data-i="${i}" data-o="${o}" value="${esc(q.options[o]||'')}"><div class="omp" data-p="${i}" data-q="${o}" style="display:none"></div></div></div>`;
+    h+=`</td><td><select data-i="${i}" data-f="answer" style="width:70px"><option value="-1">—</option>`+
+       L.slice(0,no).map((l,o)=>`<option value="${o}"${q.answer===o?' selected':''}>${l}</option>`).join('')+`</select></td>`+
+       `<td><input type="number" step="0.25" min="0" style="width:72px" data-i="${i}" data-f="points" value="${q.points}"></td>`+
+       `<td><button class="btn" data-del="${i}" style="margin:0">ລົບ</button></td></tr>`;
+  });
+  $('#qWrap').innerHTML=h+'</tbody></table>';
+  $('#exCount').value=EX.questions.length||'';
+  updateTotal();scheduleMathPrev();
+}
+let vkT=null;
+function updateTotal(){
+  clearTimeout(vkT);vkT=setTimeout(renderVKey,250);
+  const n=EX.questions.length,sum=EX.questions.reduce((s,q)=>s+(+q.points||0),0),miss=EX.questions.filter(q=>q.answer<0).length;
+  $('#qTotal').innerHTML=`ທັງໝົດ <b>${n}</b> ຂໍ້ · ຄະແນນເຕັມ <b>${Math.round(sum*100)/100}</b>`+(miss?` · <span style="color:var(--bad)">ຍັງບໍ່ມີຄຳຕອບ ${miss} ຂໍ້</span>`:'')+(EX.questions.filter(q=>!(q.text||'').trim()).length?` · <span style="color:var(--bad)">ຍັງບໍ່ມີຄຳຖາມ ${EX.questions.filter(q=>!(q.text||'').trim()).length} ຂໍ້ (ຊ່ອງສີແດງ)</span>`:'')+(n>MAXQ?` · <span style="color:var(--bad)">ເກີນ ${MAXQ} ຂໍ້ (ເຈ້ຍ 1 ໃບຮອງຮັບສູງສຸດ ${MAXQ})</span>`:'');
+}
+$('#qWrap').addEventListener('input',ev=>{
+  const t=ev.target,i=+t.dataset.i;if(isNaN(i)||!EX.questions[i])return;const q=EX.questions[i];
+  if(t.dataset.o!==undefined)q.options[+t.dataset.o]=t.value;
+  else if(t.dataset.f==='points')q.points=parseFloat(t.value)||0;
+  else if(t.dataset.f==='answer')q.answer=parseInt(t.value,10);
+  else q[t.dataset.f]=t.value;
+  if(t.dataset.f==='text')t.classList.toggle('empty',!t.value.trim());
+  updateTotal();scheduleMathPrev();
+});
+$('#qWrap').addEventListener('click',ev=>{
+  const d=ev.target.dataset.del;if(d===undefined)return;
+  EX.questions.splice(+d,1);renderQ();
+});
+$('#exStyle').onchange=$('#exNumOpt').onchange=renderQ;
+function setCount(n){
+  n=Math.round(+n);
+  if(!(n>=1))return renderQ();
+  if(n>MAXQ){alert('ເຈ້ຍ 1 ໃບຮອງຮັບສູງສຸດ '+MAXQ+' ຂໍ້');n=MAXQ;}
+  const len=EX.questions.length;
+  if(n<len){
+    const used=EX.questions.slice(n).filter(q=>q.text||q.answer>=0||q.options.some(Boolean)).length;
+    if(used&&!confirm('ຈະລຶບຂໍ້ '+(n+1)+'–'+len+' (ມີຂໍ້ມູນ '+used+' ຂໍ້). ຕົກລົງບໍ?'))return renderQ();
+    EX.questions.length=n;
+  }else{
+    const last=EX.questions[len-1];
+    while(EX.questions.length<n)EX.questions.push({section:last?last.section:'',text:'',options:[],answer:-1,points:last?last.points:1});
+  }
+  renderQ();
+}
+$('#exCount').onchange=e=>setCount(e.target.value);
+$('#exCount').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setCount(e.target.value);}};
+$('#btnAddQ').onclick=()=>{
+  if(EX.questions.length>=MAXQ)return alert('ເຕັມ '+MAXQ+' ຂໍ້');
+  const last=EX.questions[EX.questions.length-1];
+  EX.questions.push({section:last?last.section:'',text:'',options:[],answer:-1,points:last?last.points:1});renderQ();
+};
+$('#btnBulk').onclick=()=>{
+  const a=+$('#bkFrom').value,b=+$('#bkTo').value,p=parseFloat($('#bkPts').value);
+  if(!(a>=1&&b>=a&&!isNaN(p)))return alert('ໃສ່ຂໍ້ເລີ່ມ, ຂໍ້ສຸດທ້າຍ ແລະ ຄະແນນ');
+  for(let i=a-1;i<Math.min(b,EX.questions.length);i++)EX.questions[i].points=p;
+  renderQ();
+};
+
+/* ============================== ຊຸດຂໍ້ສອບ: ຕັ້ງຄ່າ ແລະ ພິມຂໍ້ສອບ ============================== */
+function syncVerUI(){
+  const ex={layout:EX.layout},L=layoutOf(ex);
+  $('#vCount').value=versionsOf(ex);$('#vSeed').value=L.seed;$('#vShQ').checked=!!L.shQ;$('#vShO').checked=!!L.shO;
+  renderVKey();
+}
+function verFromUI(){
+  const n=Math.max(1,Math.min(8,Math.round(+$('#vCount').value)||1));
+  EX.layout=Object.assign(EX.layout||{},{ver:n,seed:Math.round(+$('#vSeed').value)||12345,shQ:$('#vShQ').checked,shO:$('#vShO').checked});
+  $('#vCount').value=n;$('#vSeed').value=EX.layout.seed;renderVKey();
+}
+['vCount','vSeed','vShQ','vShO'].forEach(id=>$('#'+id).addEventListener('change',verFromUI));
+$('#btnReseed').onclick=()=>{$('#vSeed').value=Math.floor(Math.random()*900000)+100000;verFromUI();};
+function renderVKey(){
+  const w=$('#vKeyWrap');if(!w)return;
+  const ex={questions:EX.questions,numQ:EX.questions.length,numOpt:curNo(),layout:EX.layout},nv=versionsOf(ex);
+  if(!EX.questions.length){w.innerHTML='';return;}
+  if(nv<=1){w.innerHTML='<div class="hint" style="padding:8px">ມີ 1 ຊຸດ (ບໍ່ສະຫຼັບ). ຕັ້ງຈຳນວນຊຸດ 2 ຂຶ້ນໄປ ເພື່ອສ້າງຊຸດທີ່ສະຫຼັບ ແລະ ເບິ່ງຄຳຕອບແຕ່ລະຊຸດ</div>';return;}
+  const Ls=LETTERS[$('#exStyle').value],keys=[],orders=[],spec=verSpec(ex);
+  for(let v=1;v<=nv;v++){keys.push(keyFor(ex,v));orders.push(buildVersion(spec,v).qOrder);}
+  let h='<table><thead><tr><th>ຂໍ້</th>';
+  for(let v=1;v<=nv;v++)h+='<th>ຊຸດ '+v+'</th>';
+  h+='</tr></thead><tbody>';
+  for(let j=0;j<ex.numQ;j++){
+    h+='<tr><td>'+(j+1)+'</td>';
+    for(let v=0;v<nv;v++){const a=keys[v][j].a;h+='<td><b>'+(a>=0?Ls[a]:'—')+'</b> <small style="color:#888">(ເດີມ '+(orders[v][j]+1)+')</small></td>';}
+    h+='</tr>';
+  }
+  w.innerHTML=h+'</tbody></table>';
+}
+$('#btnSaveExam2').onclick=()=>saveExamNow($('#vMsg'));
+
+/* ============================== ດາວໂຫຼດເປັນ Word (.docx) ============================== */
+let docxPromise=null;
+function loadDocx(){
+  if(window.docx&&window.docx.Packer)return Promise.resolve();
+  if(docxPromise)return docxPromise;
+  docxPromise=new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src='https:\/\/cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+    s.onload=()=>(window.docx&&window.docx.Packer)?res():rej(new Error('ໂຫຼດໄລບຣາຣີສ້າງ Word ບໍ່ສຳເລັດ'));
+    s.onerror=()=>{docxPromise=null;rej(new Error('ໂຫຼດໄລບຣາຣີສ້າງ Word ບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)'));};
+    document.head.appendChild(s);
+  });
+  return docxPromise;
+}
+const WFONT={ascii:'Phetsarath OT',hAnsi:'Phetsarath OT',cs:'Phetsarath OT',eastAsia:'Phetsarath OT'};
+function wRun(text,o){
+  o=o||{};const sz=o.size||24,p={text:String(text),font:WFONT,size:sz,sizeComplexScript:sz};
+  if(o.bold){p.bold=true;p.boldComplexScript=true;}
+  return new docx.TextRun(p);
+}
+function wRuns(text,o){
+  const out=[];
+  splitMath(text).forEach(sg=>{
+    if(sg.t==='text'){
+      let last=0,m;const re=new RegExp(IMG_RE.source,'g');
+      const addT=t=>{if(t)out.push(wRun(t,o));};
+      while((m=re.exec(sg.v))){
+        addT(sg.v.slice(last,m.index));last=m.index+m[0].length;
+        const im=IMG[m[1]];
+        if(im&&im.src&&im.nat&&im.nat.w){
+          const w=Math.min(im.w||im.nat.w,420),h=Math.round(w*im.nat.h/im.nat.w);
+          try{out.push(new docx.ImageRun({data:dataBytes(im.src),type:/^data:image\/png/.test(im.src)?'png':'jpg',transformation:{width:w,height:h}}));}catch(e){}
+        }
+      }
+      addT(sg.v.slice(last));return;}
+    try{const ch=texToDocx(sg.v);if(!ch.length)throw 0;out.push(new docx.Math({children:ch}));}
+    catch(e){out.push(wRun('$'+sg.v+'$',o));}
+  });
+  return out.length?out:[wRun('',o)];
+}
+function wPara(run,o){
+  o=o||{};const p={children:Array.isArray(run)?run:[run]};
+  if(o.center)p.alignment=docx.AlignmentType.CENTER;
+  if(o.indent)p.indent={left:o.indent};
+  p.spacing={before:o.before||0,after:o.after===undefined?60:o.after};
+  if(o.pageBreak)p.pageBreakBefore=true;
+  return new docx.Paragraph(p);
+}
+const oneLine=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const PH_Q='(ພິມຄຳຖາມທີ່ນີ້)',PH_O='(ຕົວເລືອກ)';
+const qText=q=>oneLine(q.text)||PH_Q,qOpt=s=>oneLine(s)||PH_O;
+const secLine=s=>SEC_RE.test(s)?s:'ຫົວບົດ: '+s;     /* ໃຫ້ຕົວອ່ານ Word ຈື່ວ່າເປັນຫົວບົດ ເວລາອັດໂຫຼດກັບ */
+/* ໄຟລ໌ສຳລັບແກ້ໄຂ: ມີສະເພາະຂໍ້ສອບ (ຕົ້ນສະບັບ) ຮູບແບບດຽວກັບທີ່ລະບົບອ່ານໄດ້ — ຄຳຕອບ = ຕົວໜາ */
+function docxEditChildren(ex){
+  const Ls=LETTERS[ex.labelStyle]||LETTERS.abcd,ch=[];let prev=null;
+  ex.questions.forEach((q,i)=>{
+    const sec=q.section||'';
+    if(sec&&sec!==prev)ch.push(wPara(wRun(secLine(oneLine(sec)),{bold:true}),{before:240,after:120}));
+    prev=sec;
+    ch.push(wPara([wRun((i+1)+'. ')].concat(wRuns(qText(q))),{before:120,after:40}));
+    for(let k=0;k<ex.numOpt;k++)ch.push(wPara([wRun(Ls[k]+'. ',{bold:q.answer===k})].concat(wRuns(qOpt(q.options[k]),{bold:q.answer===k})),{indent:360,after:20}));
+  });
+  return ch;
+}
+/* ໄຟລ໌ສຳລັບພິມ: ທຸກຊຸດ (ສະຫຼັບແລ້ວ) ແຕ່ລະຊຸດເລີ່ມໜ້າໃໝ່ */
+function docxPrintChildren(ex,o){
+  const nv=versionsOf(ex),L=layoutOf(ex),Ls=LETTERS[ex.labelStyle]||LETTERS.abcd,spec=verSpec(ex),ch=[];
+  const total=Math.round(ex.questions.reduce((s,q)=>s+(+q.points||0),0)*100)/100;
+  for(let v=1;v<=nv;v++){
+    const vv=buildVersion(spec,v);let pb=v>1;
+    const pk=()=>{const r=pb;pb=false;return r;};
+    if(L.school)ch.push(wPara(wRun(L.school,{bold:true,size:28}),{center:true,after:60,pageBreak:pk()}));
+    ch.push(wPara(wRun(ex.title||'ຂໍ້ສອບ',{bold:true,size:32}),{center:true,after:60,pageBreak:pk()}));
+    ch.push(wPara(wRun((ex.subjectName||'')+' ('+ex.subjectCode+') · '+roundLabel(ex.roundKey)+' · ຄະແນນເຕັມ '+total),{center:true,after:60,pageBreak:pk()}));
+    if(nv>1)ch.push(wPara(wRun('ຊຸດ '+v,{bold:true,size:32}),{center:true,after:60}));
+    ch.push(wPara(wRun('ຊື່ ..............................  ນາມສະກຸນ ..............................'),{before:120,after:60}));
+    ch.push(wPara(wRun('ຫ້ອງ ..............  ລະຫັດນັກຮຽນ ..................'),{after:120}));
+    if(nv>1)ch.push(wPara(wRun('ທາສີເລກ '+v+' ໃນແຖວ "ຊຸດຂໍ້ສອບ" ຂອງເຈ້ຍຄຳຕອບ',{size:20}),{after:120}));
+    let prev=null;
+    vv.qOrder.forEach((orig,j)=>{
+      const q=ex.questions[orig],sec=q.section||'';
+      if(sec&&sec!==prev)ch.push(wPara(wRun(oneLine(sec),{bold:true}),{before:240,after:120}));
+      prev=sec;
+      ch.push(wPara([wRun((j+1)+'. ')].concat(wRuns(qText(q)),[wRun(o.pts?' ('+(+q.points||0)+' ຄະແນນ)':'')]),{before:120,after:40}));
+      vv.optPerm[orig].forEach((oi,k)=>{
+        ch.push(wPara([wRun(Ls[k]+'. ',{bold:!!o.mark&&q.answer===oi})].concat(wRuns(qOpt(q.options[oi]),{bold:!!o.mark&&q.answer===oi})),{indent:360,after:20}));
+      });
+    });
+  }
+  if(o.key){
+    ch.push(wPara(wRun('ຄຳຕອບ (ສຳລັບຄູ) — '+(ex.subjectName||'')+' · '+roundLabel(ex.roundKey),{bold:true,size:30}),{center:true,after:120,pageBreak:true}));
+    for(let v=1;v<=nv;v++){
+      ch.push(wPara(wRun('ຊຸດ '+v,{bold:true}),{before:160,after:40}));
+      ch.push(wPara(wRun(keyFor(ex,v).map((k,j)=>(j+1)+'.'+(k.a>=0?Ls[k.a]:'—')).join('   ')),{after:60}));
+    }
+  }
+  return ch;
+}
+function downloadBlob(blob,name,msgEl){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  msgEl.innerHTML+=' <a href="'+url+'" download="'+name+'">ຖ້າບໍ່ເລີ່ມດາວໂຫຼດ ກົດທີ່ນີ້</a>';
+}
+async function exportDocx(mode,msgEl){
+  const ex=collectExam();if(!ex)return;
+  const blank=ex.questions.map((q,i)=>oneLine(q.text)?0:i+1).filter(Boolean);
+  if(blank.length&&!confirm('ມີ '+blank.length+' ຂໍ້ທີ່ຍັງບໍ່ມີຄຳຖາມ (ຂໍ້ '+blank.slice(0,15).join(', ')+(blank.length>15?'…':'')+').\nໄຟລ໌ Word ຈະໃສ່ "'+PH_Q+'" ໃຫ້ຕື່ມເອງ. ດາວໂຫຼດຕໍ່ບໍ?'))return;
+  try{
+    say(msgEl,'ກຳລັງສ້າງໄຟລ໌ Word...');
+    await loadDocx();await prepImgs();
+    const children=mode==='print'
+      ?docxPrintChildren(ex,{pts:$('#pPts').checked,mark:$('#pMark').checked,key:$('#pKey').checked})
+      :docxEditChildren(ex);
+    const doc=new docx.Document({creator:'Exam OMR',
+      styles:{default:{document:{run:{font:WFONT,size:24,sizeComplexScript:24}}}},
+      sections:[{properties:{page:{margin:{top:1000,bottom:1000,left:1200,right:1200}}},children:children}]});
+    const blob=await docx.Packer.toBlob(doc);
+    const name='exam_'+ex.subjectCode+'_'+ex.roundKey+(mode==='print'?'_print':'_edit')+'.docx';
+    say(msgEl,'ສ້າງໄຟລ໌ Word ແລ້ວ ✓ '+name);
+    downloadBlob(blob,name,msgEl);
+  }catch(e){say(msgEl,e.message,false);}
+}
+$('#btnDocx').onclick=()=>exportDocx('edit',$('#saveExMsg'));
+$('#btnPaperDocx').onclick=()=>exportDocx('print',$('#pDlMsg'));
+
+function paperHTML(ex,o){
+  const nv=versionsOf(ex),L=layoutOf(ex),Ls=LETTERS[ex.labelStyle]||LETTERS.abcd,spec=verSpec(ex);
+  const total=Math.round(ex.questions.reduce((s,q)=>s+(+q.points||0),0)*100)/100;
+  let html='';
+  for(let v=1;v<=nv;v++){
+    const vv=buildVersion(spec,v);
+    let body='',prev=null;
+    vv.qOrder.forEach((orig,j)=>{
+      const q=ex.questions[orig],sec=q.section||'';
+      if(sec&&sec!==prev)body+='<div class="psec">'+esc(sec)+'</div>';
+      prev=sec;
+      body+='<div class="pq"><div><b>'+(j+1)+'.</b> '+mathHTML(q.text)+(o.pts?' <span class="pp">('+(+q.points||0)+' ຄະແນນ)</span>':'')+'</div>'+
+        vv.optPerm[orig].map((oi,k)=>'<div class="po"><b>'+Ls[k]+'.</b> '+mathHTML(q.options[oi]||'')+'</div>').join('')+'</div>';
+    });
+    const head='<div class="ph">'+(nv>1?'<div class="pvb">ຊຸດ '+v+'</div>':'')+
+      (L.school?'<div class="ps">'+esc(L.school)+'</div>':'')+
+      '<div class="pt">'+esc(ex.title||'ຂໍ້ສອບ')+'</div>'+
+      '<div class="pm">'+esc(ex.subjectName||'')+' ('+esc(ex.subjectCode)+') · '+esc(roundLabel(ex.roundKey))+' · ຄະແນນເຕັມ '+total+'</div>'+
+      '<div class="pn">ຊື່ <i></i> ນາມສະກຸນ <i></i> ຫ້ອງ <i style="min-width:40px"></i> ລະຫັດນັກຮຽນ <i></i></div>'+
+      (nv>1?'<div class="pi">ທາສີເລກ <b>'+v+'</b> ໃນແຖວ "ຊຸດຂໍ້ສອບ" ຂອງເຈ້ຍຄຳຕອບ</div>':'')+'</div>';
+    const page='<div class="pv">'+head+'<div class="pbody'+(o.cols2?' c2':'')+'">'+body+'</div></div>';
+    for(let c=0;c<o.copies;c++)html+=page;
+  }
+  if(o.key){
+    let kh='<div class="pv"><div class="pt" style="text-align:center">ຄຳຕອບ (ສຳລັບຄູ) — '+esc(ex.subjectName||'')+' · '+esc(roundLabel(ex.roundKey))+'</div>';
+    for(let v=1;v<=nv;v++){
+      kh+='<div style="margin-top:10px"><b>ຊຸດ '+v+'</b></div><div class="pk">'+
+        keyFor(ex,v).map((k,j)=>'<span>'+(j+1)+'.'+(k.a>=0?Ls[k.a]:'—')+'</span>').join(' ')+'</div>';
+    }
+    html+=kh+'</div>';
+  }
+  return html;
+}
+async function renderPaper(){
+  const ex=collectExam();if(!ex)return;
+  await waitFont();
+  if(ex.questions.some(q=>hasMathText(q.text)||q.options.some(hasMathText))){try{await loadKatex();}catch(e){}}
+  const o={copies:Math.max(1,Math.min(200,Math.round(+$('#pCopies').value)||1)),pts:$('#pPts').checked,cols2:$('#pCols').checked,key:$('#pKey').checked};
+  $('#paperHost').style.fontSize=$('#pFont').value+'pt';
+  $('#paperHost').innerHTML=paperHTML(ex,o);
+  const nv=versionsOf(ex);
+  $('#pInfo').innerHTML='ຂໍ້ສອບ <b>'+ex.numQ+'</b> ຂໍ້ · <b>'+nv+'</b> ຊຸດ × '+o.copies+' ສຳເນົາ = <b>'+(nv*o.copies)+'</b> ໃບ (ແຕ່ລະໃບອາດຫຼາຍໜ້າ).'+
+    (nv>1?' ແນະນຳ: ແຈກຊຸດ 1,2,3… ວົນໄປ ໃຫ້ຄົນນັ່ງຕິດກັນໄດ້ຊຸດບໍ່ຄືກັນ.':'');
+}
+$('#btnPaper').onclick=()=>{
+  const ex=collectExam();if(!ex)return;
+  if(!ex.questions.some(q=>q.text&&q.text.trim()))return alert('ຂໍ້ສອບຍັງບໍ່ມີຂໍ້ຄວາມຄຳຖາມ (ອັດໂຫຼດ Word ຫຼື ພິມຄຳຖາມໃນຕາຕະລາງກ່ອນ)');
+  verFromUI();
+  $('#paperModal').classList.add('on');renderPaper();
+};
+['pCopies','pFont','pPts','pCols','pKey'].forEach(id=>{$('#'+id).addEventListener('input',renderPaper);$('#'+id).addEventListener('change',renderPaper);});
+$('#btnPaperPrint').onclick=()=>window.print();
+$('#btnPaperClose').onclick=()=>$('#paperModal').classList.remove('on');
+
+/* ============================== ຂໍ້ສອບ: ອ່ານໄຟລ໌ Word ============================== */
+const OPT_RE=/^\(?([A-Ea-eກຂຄງຈ])[\.\)\]:]\s*(.*)$/;
+const Q_RE=/^(?:(?:ຂໍ້|ຄຳຖາມ)(?:ທີ)?\s*)?(\d{1,3})\s*[\.\)\]:\-]\s*(.*)$/;
+const SEC_RE=/^(ບົດທີ|ຫົວບົດ|ພາກທີ|ຕອນທີ|ສ່ວນທີ|part\s*\d*|section\s*\d*|chapter\s*\d*|unit\s*\d*)/i;
+const KEY_RE=/^(ເຉລີຍ|ຄຳຕອບ|answers?|key)\s*[:：]?\s*(.*)$/i;
+const PAIR_RE=/(\d{1,3})\s*[\.\-:\)]?\s*([A-Ea-eກຂຄງຈ])/g;
+const INLINE_OPT_SPLIT=/\s+(?=\(?[A-Ea-eກຂຄງຈ][\.\)]\s)/;
+/* ແຍກເນື້ອຫາ Word ເປັນ "ແຖວ": ຮອງຮັບ ເລກລຳດັບອັດຕະໂນມັດ (list), ຂຶ້ນແຖວໃໝ່ແບບ Shift+Enter, ຕົວເລືອກຫຼາຍອັນໃນແຖວດຽວ */
+function normLine(l){
+  let t='',b='',sp=false;
+  for(let i=0;i<l.text.length;i++){
+    const ch=l.text[i];
+    if(/\s/.test(ch)){if(t&&!sp){t+=' ';b+='0';sp=true;}}
+    else{t+=ch;b+=l.bm[i];sp=false;}
+  }
+  if(t.endsWith(' ')){t=t.slice(0,-1);b=b.slice(0,-1);}
+  return {text:t,bm:b};
+}
+const countBold=s=>(s.match(/1/g)||[]).length;
+/* ============================== ສູດຄະນິດ/ຟີຊິກ/ເຄມີ ==============================
+   ເກັບໃນຂໍ້ຄວາມເປັນ LaTeX ລະຫວ່າງ $ ... $  (Word Equation ຖືກແປງໃຫ້ອັດຕະໂນມັດ ເວລາອັດໂຫຼດ,
+   ສະແດງດ້ວຍ KaTeX ເວລາເບິ່ງ/ພິມ, ແລະ ແປງກັບເປັນ Equation ຂອງ Word ເວລາດາວໂຫຼດ) */
+const NS_W='http:\/\/schemas.openxmlformats.org/wordprocessingml/2006/main';
+const NS_R='http:\/\/schemas.openxmlformats.org/officeDocument/2006/relationships';
+const NS_M='http:\/\/schemas.openxmlformats.org/officeDocument/2006/math';
+const FUNCS=new Set(['sin','cos','tan','cot','sec','csc','arcsin','arccos','arctan','sinh','cosh','tanh','log','ln','lg','lim','exp','max','min','det','gcd','deg','dim','ker','sup','inf','arg','mod']);
+function splitMath(s){
+  s=String(s==null?'':s);
+  const segs=[];let buf='',i=0;
+  const pushT=()=>{if(buf){segs.push({t:'text',v:buf});buf='';}};
+  while(i<s.length){
+    const c=s[i];
+    if(c==='\\'&&s[i+1]==='$'){buf+='$';i+=2;continue;}
+    if(c==='$'){
+      if(s[i+1]==='$'){const e=s.indexOf('$$',i+2);if(e>i+2){pushT();segs.push({t:'math',v:s.slice(i+2,e)});i=e+2;continue;}}
+      let j=i+1,found=-1;
+      while(j<s.length){if(s[j]==='\\'){j+=2;continue;}if(s[j]==='$'){found=j;break;}j++;}
+      if(found>i+1){pushT();segs.push({t:'math',v:s.slice(i+1,found)});i=found+1;continue;}
+    }
+    buf+=c;i++;
+  }
+  pushT();return segs;
+}
+const hasMathText=s=>/\$|\[\[img:/.test(String(s==null?'':s));
+/* ===== ຟອນ Phetsarath OT (ໃຊ້ຟອນໃນເຄື່ອງກ່ອນ ຖ້າບໍ່ມີຈຶ່ງໂຫຼດຈາກອິນເຕີເນັດ) ===== */
+(function(){
+  try{
+    const st=document.createElement('style'),B='https:\/\/cdn.jsdelivr.net/npm/@fontsource/phetsarath@5.3.1/files/phetsarath-lao-';
+    st.textContent="@font-face{font-family:'Phetsarath OT';font-weight:400;src:local('Phetsarath OT'),local('PhetsarathOT'),url("+B+"400-normal.woff2) format('woff2');}"+
+      "@font-face{font-family:'Phetsarath OT';font-weight:700;src:local('Phetsarath OT Bold'),local('PhetsarathOT-Bold'),url("+B+"700-normal.woff2) format('woff2');}"+
+      ".qimg{max-width:100%;max-height:90mm;vertical-align:middle;margin:2px 4px;object-fit:contain}";
+    document.head.appendChild(st);
+  }catch(e){}
+})();
+function waitFont(){try{return Promise.all([document.fonts.load("12pt 'Phetsarath OT'"),document.fonts.load("bold 12pt 'Phetsarath OT'")]).catch(()=>{});}catch(e){return Promise.resolve();}}
+/* ===== ຮູບໃນຂໍ້ສອບ: ໃນຂໍ້ຄວາມເກັບເປັນ [[img:ຊື່]] ແລະ ຮູບຢູ່ໃນ IMG ===== */
+let IMG={};
+const IMG_RE=/\[\[img:(\w+)\]\]/g;
+function imgHTML(k){
+  const im=IMG[k];if(!im||!im.src)return '<i style="color:#a33">[ບໍ່ມີຮູບ]</i>';
+  return '<img class="qimg" src="'+im.src+'"'+(im.w?' style="width:'+Math.min(im.w,520)+'px"':'')+'>';
+}
+function textHTML(v){
+  let o='',last=0,m;const re=new RegExp(IMG_RE.source,'g');
+  while((m=re.exec(v))){o+=esc(v.slice(last,m.index))+imgHTML(m[1]);last=m.index+m[0].length;}
+  return o+esc(v.slice(last));
+}
+async function prepImgs(){for(const k of Object.keys(IMG)){if(IMG[k]&&IMG[k].src&&!IMG[k].nat)IMG[k].nat=await imgNatural(IMG[k].src);}}
+function dataBytes(src){
+  const b=atob(src.split(',')[1]||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;
+}
+function imgNatural(src){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>r({w:0,h:0});i.src=src;});}
+let katexPromise=null;
+function loadKatex(){
+  if(window.katex)return Promise.resolve();
+  if(katexPromise)return katexPromise;
+  katexPromise=new Promise((res,rej)=>{
+    const l=document.createElement('link');l.rel='stylesheet';l.href='https:\/\/cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src='https:\/\/cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js';
+    s.onload=()=>window.katex?res():rej(new Error('katex'));
+    s.onerror=()=>{katexPromise=null;rej(new Error('ໂຫຼດ KaTeX ບໍ່ໄດ້'));};
+    document.head.appendChild(s);
+  });
+  return katexPromise;
+}
+function mathHTML(text){
+  return splitMath(text).map(s=>{
+    if(s.t==='text')return textHTML(s.v);
+    if(window.katex){try{return katex.renderToString(s.v,{throwOnError:false,strict:'ignore'});}catch(e){}}
+    return esc('$'+s.v+'$');
+  }).join('');
+}
+let mpT=null;
+function scheduleMathPrev(){
+  clearTimeout(mpT);
+  mpT=setTimeout(async()=>{
+    const any=EX.questions.some(q=>hasMathText(q.text)||(q.options||[]).some(hasMathText));
+    if(any){try{await loadKatex();}catch(e){}}
+    const L=LETTERS[$('#exStyle').value];
+    document.querySelectorAll('#qWrap .mprev').forEach(d=>{
+      const q=EX.questions[+d.dataset.p];if(!q)return;
+      const has=hasMathText(q.text)||(q.options||[]).some(hasMathText);
+      const th=hasMathText(q.text);
+      d.style.display=th?'block':'none';d.innerHTML=th?mathHTML(q.text):'';
+    });
+    document.querySelectorAll('#qWrap .omp').forEach(d=>{
+      const q=EX.questions[+d.dataset.p];if(!q)return;const o=q.options[+d.dataset.q]||'';
+      const has=hasMathText(o);d.style.display=has?'block':'none';d.innerHTML=has?mathHTML(o):'';
+    });
+  },300);
+}
+
+/* ---------- ແຖບແຊກສູດ ---------- */
+let lastField=null;
+document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#qWrap')&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))lastField=e.target;});
+document.addEventListener('keydown',e=>{
+  const f=e.target;if(e.key!=='Tab'||e.shiftKey||!f.closest||!f.closest('#qWrap')||f.selectionStart==null)return;
+  const v=f.value,p=f.selectionStart,r=v.slice(p);
+  const m=r.match(/^\}\{/)||r.match(/^\}(?=[_^]|\$)/)||r.match(/^\}/);
+  if(m&&v.slice(0,p).split('$').length%2===0){e.preventDefault();const q=p+m[0].length;f.setSelectionRange(q,q);}
+});
+function insertTex(tex,cur){
+  const f=lastField;if(!f||!document.contains(f)){alert('ຄລິກໃສ່ຊ່ອງຄຳຖາມ ຫຼື ຕົວເລືອກກ່ອນ ແລ້ວຈຶ່ງກົດປຸ່ມສູດ');return;}
+  const a=f.selectionStart==null?f.value.length:f.selectionStart,b=f.selectionEnd==null?a:f.selectionEnd,v=f.value;
+  let n=0;for(let i=0;i<a;i++){if(v[i]==='\\'){i++;continue;}if(v[i]==='$')n++;}
+  const inside=n%2===1,ins=inside?tex:'$'+tex+'$',off=(inside?0:1)+(cur===undefined?tex.length:cur);
+  f.value=v.slice(0,a)+ins+v.slice(b);f.focus();
+  const pos=a+off;f.setSelectionRange(pos,pos);
+  f.dispatchEvent(new Event('input',{bubbles:true}));
+}
+(function(){
+  const B=[['a/b','\\frac{}{}',6],['√','\\sqrt{}',6],['x²','^{}',2],['xₙ','_{}',2],['∑','\\sum_{i=1}^{n} ',13],['∫','\\int_{a}^{b} ',13],['π','\\pi '],['×','\\times '],['÷','\\div '],['±','\\pm '],['≤','\\leq '],['≥','\\geq '],['≠','\\neq '],['≈','\\approx '],['°','^{\\circ}'],['→','\\rightarrow '],['α','\\alpha '],['β','\\beta '],['θ','\\theta '],['Δ','\\Delta '],['Ω','\\Omega '],['μ','\\mu '],['∞','\\infty ']];
+  const bar=document.getElementById('mathBar');
+  B.forEach(x=>{const bt=document.createElement('button');bt.type='button';bt.textContent=x[0];
+    bt.onmousedown=e=>e.preventDefault();bt.onclick=()=>insertTex(x[1],x[2]);bar.appendChild(bt);});
+})();
+
+/* ---------- Word Equation (OMML) -> LaTeX ---------- */
+const mEl=(el,name)=>Array.prototype.find.call(el.childNodes,n=>n.nodeType===1&&n.namespaceURI===NS_M&&n.localName===name)||null;
+const mAttr=(el,name,attr)=>{const c=el?mEl(el,name):null;return (c&&c.hasAttributeNS(NS_M,attr))?c.getAttributeNS(NS_M,attr):undefined;};
+const isOn=v=>v==='1'||v==='true'||v==='on';
+let eqArrDepth=0;
+function texEsc(s){
+  return String(s).replace(/[\\{}%#&_$~^]/g,c=>({'\\':'\\backslash ','{':'\\{','}':'\\}','%':'\\%','#':'\\#','&':eqArrDepth?'&':'\\&','_':'\\_','$':'\\$','~':'\\sim ','^':'\\^{}'}[c]));
+}
+function texEscText(s){return String(s).replace(/[\\{}%#&_$~^]/g,c=>({'\\':'\\textbackslash ','{':'\\{','}':'\\}','%':'\\%','#':'\\#','&':'\\&','_':'\\_','$':'\\$','~':'\\textasciitilde ','^':'\\^{}'}[c]));}
+function textToTex(t,plain,asText){
+  const parts=String(t).split(/([\u0E00-\u0EFF][\u0E00-\u0EFF\s]*)/);
+  let out='';
+  parts.forEach((p,i)=>{
+    if(!p)return;
+    if(i%2===1){out+='\\text{'+texEscText(p.trim())+'}';return;}
+    if(asText){out+='\\text{'+texEscText(p)+'}';return;}
+    const w=p.trim();
+    if(plain&&w&&/^[A-Za-z]+$/.test(w)){out+=FUNCS.has(w)?'\\'+w+' ':'\\mathrm{'+w+'}';return;}
+    out+=texEsc(p);
+  });
+  return out;
+}
+function runTex(r){
+  let t='';
+  Array.prototype.forEach.call(r.childNodes,c=>{if(c.nodeType===1&&c.namespaceURI===NS_M&&c.localName==='t')t+=c.textContent;});
+  if(!t)return '';
+  const rp=mEl(r,'rPr'),sty=rp?mAttr(rp,'sty','val'):undefined,nor=rp?mEl(rp,'nor'):null;
+  return textToTex(t,sty==='p'||sty==='b'||!!nor,!!nor&&isOn(nor.hasAttributeNS(NS_M,'val')?nor.getAttributeNS(NS_M,'val'):'1'));
+}
+const kidsTex=el=>{let s='';el.childNodes.forEach(n=>{if(n.nodeType===1&&n.namespaceURI===NS_M)s+=nodeTex(n);});return s;};
+const subTex=(el,name)=>{const c=mEl(el,name);return c?kidsTex(c):'';};
+const grp=t=>'{'+t+'}';
+const NARY={'∑':'\\sum','∏':'\\prod','∫':'\\int','∬':'\\iint','∭':'\\iiint','∮':'\\oint','⋃':'\\bigcup','⋂':'\\bigcap'};
+const ACC={'\u0302':'\\hat','^':'\\hat','\u0303':'\\tilde','~':'\\tilde','\u0304':'\\bar','¯':'\\bar','\u20D7':'\\vec','→':'\\vec','\u0307':'\\dot','˙':'\\dot','\u0308':'\\ddot'};
+function delimTex(c){
+  if(c===''||c===undefined)return '.';
+  return {'{':'\\{','}':'\\}','‖':'\\|','⟨':'\\langle','⟩':'\\rangle','〈':'\\langle','〉':'\\rangle','⌊':'\\lfloor','⌋':'\\rfloor','⌈':'\\lceil','⌉':'\\rceil'}[c]||c;
+}
+function nodeTex(n){
+  switch(n.localName){
+    case 'oMath':return kidsTex(n);
+    case 'oMathPara':return Array.prototype.filter.call(n.childNodes,c=>c.nodeType===1&&c.localName==='oMath').map(kidsTex).join(' \\quad ');
+    case 'r':return runTex(n);
+    case 'e':case 'num':case 'den':case 'sub':case 'sup':case 'lim':case 'deg':case 'fName':return kidsTex(n);
+    case 'f':{const pr=mEl(n,'fPr'),ty=pr?mAttr(pr,'type','val'):undefined,nu=grp(subTex(n,'num')),de=grp(subTex(n,'den'));
+      if(ty==='lin')return nu+'/'+de;if(ty==='noBar')return '\\binom'+nu+de;return '\\frac'+nu+de;}
+    case 'sSup':return grp(subTex(n,'e'))+'^'+grp(subTex(n,'sup'));
+    case 'sSub':return grp(subTex(n,'e'))+'_'+grp(subTex(n,'sub'));
+    case 'sSubSup':return grp(subTex(n,'e'))+'_'+grp(subTex(n,'sub'))+'^'+grp(subTex(n,'sup'));
+    case 'sPre':return '{}_'+grp(subTex(n,'sub'))+'^'+grp(subTex(n,'sup'))+grp(subTex(n,'e'));
+    case 'rad':{const pr=mEl(n,'radPr'),hide=pr?mAttr(pr,'degHide','val'):undefined,deg=subTex(n,'deg').trim();
+      return '\\sqrt'+((deg&&!isOn(hide))?'['+deg+']':'')+grp(subTex(n,'e'));}
+    case 'd':{
+      const pr=mEl(n,'dPr');let b=pr?mAttr(pr,'begChr','val'):undefined,e=pr?mAttr(pr,'endChr','val'):undefined,sp=pr?mAttr(pr,'sepChr','val'):undefined;
+      if(b===undefined)b='(';if(e===undefined)e=')';if(sp===undefined)sp='|';
+      const items=Array.prototype.filter.call(n.childNodes,c=>c.nodeType===1&&c.localName==='e').map(kidsTex);
+      return '\\left'+delimTex(b)+items.join(sp?(sp==='|'?'\\mid ':texEsc(sp)):'')+'\\right'+delimTex(e);}
+    case 'nary':{
+      const pr=mEl(n,'naryPr');let chr=pr?mAttr(pr,'chr','val'):undefined;if(chr===undefined)chr='∫';
+      const sh=pr?mAttr(pr,'subHide','val'):undefined,ph=pr?mAttr(pr,'supHide','val'):undefined;
+      let s=NARY[chr]||chr;const sb=subTex(n,'sub'),sp=subTex(n,'sup');
+      if(sb&&!isOn(sh))s+='_'+grp(sb);if(sp&&!isOn(ph))s+='^'+grp(sp);
+      return s+' '+grp(subTex(n,'e'));}
+    case 'func':return subTex(n,'fName')+' '+grp(subTex(n,'e'));
+    case 'limLow':{const e=subTex(n,'e').trim(),l=subTex(n,'lim');return /^\\(lim|max|min|sup|inf)\s*$/.test(e)?e+'_'+grp(l):'\\underset'+grp(l)+grp(e);}
+    case 'limUpp':return '\\overset'+grp(subTex(n,'lim'))+grp(subTex(n,'e'));
+    case 'acc':{const pr=mEl(n,'accPr');let chr=pr?mAttr(pr,'chr','val'):undefined;if(chr===undefined)chr='\u0302';return (ACC[chr]||'\\hat')+grp(subTex(n,'e'));}
+    case 'bar':{const pr=mEl(n,'barPr'),pos=pr?mAttr(pr,'pos','val'):undefined;return (pos==='bot'?'\\underline':'\\overline')+grp(subTex(n,'e'));}
+    case 'borderBox':return '\\boxed'+grp(subTex(n,'e'));
+    case 'eqArr':{
+      eqArrDepth++;
+      const items=Array.prototype.filter.call(n.childNodes,c=>c.nodeType===1&&c.localName==='e').map(kidsTex);
+      eqArrDepth--;
+      return '\\begin{aligned}'+items.join(' \\\\ ')+'\\end{aligned}';}
+    case 'm':{
+      const rows=Array.prototype.filter.call(n.childNodes,c=>c.nodeType===1&&c.localName==='mr').map(mr=>
+        Array.prototype.filter.call(mr.childNodes,c=>c.nodeType===1&&c.localName==='e').map(kidsTex).join(' & '));
+      return '\\begin{matrix}'+rows.join(' \\\\ ')+'\\end{matrix}';}
+    default:return kidsTex(n);
+  }
+}
+const ommlToTex=el=>nodeTex(el);
+
+/* ---------- ອ່ານ .docx ໂດຍກົງຈາກ XML (ໄດ້ສູດ, ຕົວຫຍໍ້ເທິງ/ລຸ່ມ, ກ່ອງຂໍ້ຄວາມ, ເລກລຳດັບອັດຕະໂນມັດ) ---------- */
+let jszipPromise=null;
+function loadJSZip(){
+  if(window.JSZip)return Promise.resolve();
+  if(jszipPromise)return jszipPromise;
+  jszipPromise=new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src='https:\/\/cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+    s.onload=()=>window.JSZip?res():rej(new Error('jszip'));
+    s.onerror=()=>{jszipPromise=null;rej(new Error('ໂຫຼດ JSZip ບໍ່ໄດ້'));};
+    document.head.appendChild(s);
+  });
+  return jszipPromise;
+}
+const SUPM={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ'};
+const SUBM={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','−':'₋','=':'₌','(':'₍',')':'₎','a':'ₐ','e':'ₑ','o':'ₒ','x':'ₓ','n':'ₙ','m':'ₘ','k':'ₖ','l':'ₗ','s':'ₛ','t':'ₜ','h':'ₕ','p':'ₚ'};
+function toScript(s,kind){
+  const map=kind==='sup'?SUPM:SUBM,t=s.trim();
+  if(!t)return s;
+  let o='';
+  for(const ch of t){if(map[ch]===undefined)return '${}'+(kind==='sup'?'^':'_')+'{'+texEscText(t)+'}$';o+=map[ch];}
+  return o;
+}
+const escDollar=s=>s.replace(/\$/g,'\\$');
+const wKids=(el,name)=>Array.prototype.filter.call(el.childNodes,n=>n.nodeType===1&&n.namespaceURI===NS_W&&n.localName===name);
+const wOn=el=>{if(!el)return false;const v=el.getAttributeNS(NS_W,'val');return !(v==='0'||v==='false'||v==='none'||v==='off');};
+function runInfo(r){
+  const rPr=wKids(r,'rPr')[0];let bold=false,sup=false,sub=false;
+  if(rPr){
+    const b=wKids(rPr,'b')[0],u=wKids(rPr,'u')[0],hl=wKids(rPr,'highlight')[0],va=wKids(rPr,'vertAlign')[0];
+    bold=!!((b&&wOn(b))||(u&&wOn(u))||(hl&&wOn(hl)));
+    if(va){const v=va.getAttributeNS(NS_W,'val');sup=v==='superscript';sub=v==='subscript';}
+  }
+  return {bold:bold,sup:sup,sub:sub};
+}
+function paraToLines(p,stat){
+  const lines=[];let text='',bm='';
+  const push=(s,b)=>{text+=s;bm+=(b?'1':'0').repeat(s.length);};
+  const brk=()=>{lines.push({text:text,bm:bm});text='';bm='';};
+  const walkRun=r=>{
+    const info=runInfo(r);let buf='';
+    const flush=()=>{
+      if(!buf)return;let s=buf;buf='';
+      if(info.sup)s=toScript(s,'sup');else if(info.sub)s=toScript(s,'sub');else s=escDollar(s);
+      push(s,info.bold);
+    };
+    Array.prototype.forEach.call(r.childNodes,c=>{
+      if(c.nodeType!==1)return;
+      const n=c.localName;
+      if(n==='t')buf+=c.textContent;
+      else if(n==='tab')buf+=' ';
+      else if(n==='noBreakHyphen')buf+='-';
+      else if(n==='br'){if(c.getAttributeNS(NS_W,'type')!=='page'){flush();brk();}}
+      else if(n==='cr'){flush();brk();}
+      else if(n==='drawing'||n==='pict'||n==='AlternateContent'){
+        let root=c;
+        if(n==='AlternateContent'){root=Array.prototype.find.call(c.childNodes,x=>x.nodeType===1&&x.localName==='Choice')||null;if(!root)return;}
+        const bl=Array.prototype.filter.call(root.getElementsByTagNameNS('*','blip'),()=>true),im=Array.prototype.slice.call(root.getElementsByTagNameNS('*','imagedata'));
+        const ext=root.getElementsByTagNameNS('*','extent')[0],cx=ext?parseInt(ext.getAttribute('cx'),10)||0:0;
+        const ids=[];
+        bl.forEach(b=>{const id=b.getAttributeNS(NS_R,'embed')||b.getAttributeNS(NS_R,'link');if(id)ids.push(id);});
+        im.forEach(b=>{const id=b.getAttributeNS(NS_R,'id');if(id)ids.push(id);});
+        if(!ids.length){if(n!=='AlternateContent')stat.images++;return;}
+        flush();
+        ids.forEach(id=>{stat.refs[id]=stat.refs[id]||{w:Math.round(cx/9525)};push('[[img:r'+id.replace(/\W/g,'_')+']]',false);});
+      }
+      else if(n==='object'){
+        const ole=c.getElementsByTagName('o:OLEObject')[0];
+        if(ole&&/Equation|MathType|DSMT/i.test(ole.getAttribute('ProgID')||''))stat.mathtype++;else stat.images++;
+      }
+    });
+    flush();
+  };
+  const walk=node=>{
+    Array.prototype.forEach.call(node.childNodes,c=>{
+      if(c.nodeType!==1)return;
+      const ns=c.namespaceURI,n=c.localName;
+      if(ns===NS_W){
+        if(n==='r')walkRun(c);
+        else if(n==='pPr'||n==='del'||n==='moveFrom'||n==='proofErr'||n==='bookmarkStart'||n==='bookmarkEnd')return;
+        else walk(c);
+      }else if(ns===NS_M){
+        if(n==='oMath'||n==='oMathPara'){
+          const tex=nodeTex(c).replace(/\s+/g,' ').trim();
+          if(tex){stat.formulas++;const bold=Array.prototype.some.call(c.getElementsByTagNameNS(NS_W,'b'),wOn);push('$'+tex+'$',bold);}
+        }
+      }else if(n==='AlternateContent'){
+        const ch=Array.prototype.find.call(c.childNodes,x=>x.nodeType===1&&x.localName==='Choice');if(ch)walk(ch);
+      }
+    });
+  };
+  walk(p);brk();
+  return lines;
+}
+async function extractBlocksXml(file){
+  await loadJSZip();
+  const zip=await JSZip.loadAsync(await file.arrayBuffer());
+  const f=zip.file('word/document.xml');if(!f)throw new Error('no document.xml');
+  const parse=s=>new DOMParser().parseFromString(s,'application/xml');
+  const doc=parse(await f.async('string'));
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('xml');
+  /* ເລກລຳດັບຈາກ style */
+  const styleNum={};
+  const sf=zip.file('word/styles.xml');
+  if(sf){
+    const sd=parse(await sf.async('string')),raw={};
+    Array.prototype.forEach.call(sd.getElementsByTagNameNS(NS_W,'style'),st=>{
+      const id=st.getAttributeNS(NS_W,'styleId'),bo=wKids(st,'basedOn')[0],pPr=wKids(st,'pPr')[0],np=pPr?wKids(pPr,'numPr')[0]:null;
+      let num=null;
+      if(np){const ni=wKids(np,'numId')[0],lv=wKids(np,'ilvl')[0],nv=ni?ni.getAttributeNS(NS_W,'val'):null;
+        if(nv&&nv!=='0')num={ilvl:lv?parseInt(lv.getAttributeNS(NS_W,'val'),10)||0:0};}
+      raw[id]={based:bo?bo.getAttributeNS(NS_W,'val'):null,num:num};
+    });
+    Object.keys(raw).forEach(id=>{let c=id,k=0;while(c&&raw[c]&&k++<6){if(raw[c].num){styleNum[id]=raw[c].num;break;}c=raw[c].based;}});
+  }
+  const stat={images:0,mathtype:0,formulas:0,refs:{}},blocks=[];
+  const paras=Array.prototype.filter.call(doc.getElementsByTagNameNS(NS_W,'p'),p=>{
+    for(let a=p.parentNode;a;a=a.parentNode){if(a.localName==='Fallback')return false;}
+    return true;
+  });
+  paras.forEach(p=>{
+    const pPr=wKids(p,'pPr')[0];let li=false,depth=0;
+    if(pPr){
+      const np=wKids(pPr,'numPr')[0];
+      if(np){
+        const id=wKids(np,'numId')[0],lv=wKids(np,'ilvl')[0],idv=id?id.getAttributeNS(NS_W,'val'):null;
+        if(idv&&idv!=='0'){li=true;depth=(lv?parseInt(lv.getAttributeNS(NS_W,'val'),10)||0:0)+1;}
+      }
+      if(!li&&!(np&&wKids(np,'numId')[0]&&wKids(np,'numId')[0].getAttributeNS(NS_W,'val')==='0')){
+        const ps=wKids(pPr,'pStyle')[0],sn=ps?styleNum[ps.getAttributeNS(NS_W,'val')]:null;
+        if(sn){li=true;depth=sn.ilvl+1;}
+      }
+    }
+    paraToLines(p,stat).forEach(l0=>{
+      const l=normLine(l0),text=l.text;if(!text)return;
+      if(OPT_RE.test(text)){
+        const re=new RegExp(INLINE_OPT_SPLIT.source,'g'),starts=[0],ends=[];let m;
+        while((m=re.exec(text))){ends.push(m.index);starts.push(m.index+m[0].length);}
+        ends.push(text.length);
+        if(starts.length>1){starts.forEach((s,i)=>blocks.push({text:text.slice(s,ends[i]),marked:countBold(l.bm.slice(s,ends[i])),li:li,depth:depth}));return;}
+      }
+      blocks.push({text:text,marked:countBold(l.bm),li:li,depth:depth});
+    });
+  });
+  /* ດຶງຮູບຈາກໄຟລ໌ Word ມາໃສ່ IMG */
+  const got={},fail=[];
+  const rf=zip.file('word/_rels/document.xml.rels');
+  if(Object.keys(stat.refs).length&&rf){
+    const rd=parse(await rf.async('string')),rel={};
+    Array.prototype.forEach.call(rd.getElementsByTagName('Relationship'),x=>{rel[x.getAttribute('Id')]=x.getAttribute('Target');});
+    for(const id of Object.keys(stat.refs)){
+      const key='r'+id.replace(/\W/g,'_');
+      try{
+        let t=rel[id];if(!t)throw 0;
+        t=t.replace(/^\/?(word\/)?/,'');
+        const zf=zip.file('word/'+t)||zip.file(t);if(!zf)throw 0;
+        if(!/\.(png|jpe?g|gif|bmp|webp)$/i.test(t))throw 0;
+        const blob=new Blob([await zf.async('uint8array')],{type:/png$/i.test(t)?'image/png':/gif$/i.test(t)?'image/gif':/bmp$/i.test(t)?'image/bmp':/webp$/i.test(t)?'image/webp':'image/jpeg'});
+        const bmp=await createImageBitmap(blob);
+        const MAXW=760,k=Math.min(1,MAXW/bmp.width),W=Math.max(1,Math.round(bmp.width*k)),H=Math.max(1,Math.round(bmp.height*k));
+        const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+        cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(bmp,0,0,W,H);try{bmp.close();}catch(e){}
+        let src=cv.toDataURL('image/png');
+        if(src.length>70000)src=cv.toDataURL('image/jpeg',0.82);
+        const dw=stat.refs[id].w||Math.round(W*0.6);
+        got[key]={src:src,w:Math.max(30,Math.min(dw,520))};
+      }catch(e){fail.push(key);}
+    }
+  }
+  const bad=new Set(fail);
+  if(Object.keys(stat.refs).length&&!rf)Object.keys(stat.refs).forEach(id=>bad.add('r'+id.replace(/\W/g,'_')));
+  let outB=blocks;
+  if(bad.size){
+    outB=[];blocks.forEach(b=>{const t=b.text.replace(new RegExp(IMG_RE.source,'g'),(m,k)=>bad.has(k)?'':m).replace(/\s+/g,' ').trim();if(t)outB.push(Object.assign({},b,{text:t}));});
+  }
+  return {blocks:outB,images:stat.images+bad.size,mathtype:stat.mathtype,formulas:stat.formulas,imgs:got,imgOk:Object.keys(got).length};
+}
+
+/* ---------- LaTeX -> Equation ຂອງ Word (docx) ---------- */
+const TEXSYM={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',upsilon:'υ',phi:'φ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω',
+  Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Upsilon:'Υ',Phi:'Φ',Psi:'Ψ',Omega:'Ω',
+  times:'×',cdot:'·',div:'÷',pm:'±',mp:'∓',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',ne:'≠',approx:'≈',equiv:'≡',sim:'∼',propto:'∝',infty:'∞',
+  to:'→',rightarrow:'→',leftarrow:'←',leftrightarrow:'↔',Rightarrow:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',rightleftharpoons:'⇌',uparrow:'↑',downarrow:'↓',
+  degree:'°',circ:'∘',angle:'∠',triangle:'△',perp:'⊥',parallel:'∥',in:'∈',notin:'∉',subset:'⊂',supset:'⊃',subseteq:'⊆',cup:'∪',cap:'∩',emptyset:'∅',forall:'∀',exists:'∃',
+  sum:'∑',prod:'∏',int:'∫',oint:'∮',partial:'∂',nabla:'∇',ldots:'…',cdots:'⋯',dots:'…',prime:'′',hbar:'ħ',ell:'ℓ',therefore:'∴',because:'∵',
+  '%':'%','&':'&','_':'_','#':'#','$':'$','{':'{','}':'}','|':'‖',',':' ',';':' ',':':' ','!':'',' ':' ','\\':' ',quad:' ',qquad:' ',limits:'',nolimits:''};
+const TEXCOMB={vec:'\u20D7',overrightarrow:'\u20D7',hat:'\u0302',widehat:'\u0302',tilde:'\u0303',widetilde:'\u0303',dot:'\u0307',ddot:'\u0308',bar:'\u0304',overline:'\u0305'};
+const TEXTLIKE=new Set(['text','mathrm','mathbf','mathit','operatorname','textrm','textbf','mbox','boldsymbol','mathsf','mathtt']);
+function texToDocx(src){
+  const D=window.docx,T=String(src).match(/\\[A-Za-z]+|\\[^A-Za-z]|[{}^_]|\s+|[^\\{}^_\s]/g)||[];
+  let p=0;
+  const run=s=>new D.MathRun(s),isWs=t=>t!==undefined&&/^\s+$/.test(t);
+  function flat(a){
+    const out=[];let buf='';const fl=()=>{if(buf){out.push(run(buf));buf='';}};
+    const go=x=>{if(Array.isArray(x))x.forEach(go);else if(x.k==='t')buf+=x.v;else if(x.k==='g')go(x.v);else{fl();x.v.forEach(c=>out.push(c));}};
+    go(a);fl();return out;
+  }
+  function rawGroup(){
+    while(isWs(T[p]))p++;
+    if(T[p]!=='{'){return T[p]===undefined?'':T[p++];}
+    p++;let d=1,s='';
+    while(p<T.length&&d>0){const t=T[p++];if(t==='{')d++;else if(t==='}'){d--;if(d===0)break;}s+=t;}
+    return s;
+  }
+  function atomOne(){
+    while(isWs(T[p]))p++;
+    if(p>=T.length)return {k:'t',v:''};
+    return atom();
+  }
+  function atom(){
+    const tk=T[p++];
+    if(tk==='{'){const r=seq();if(T[p]==='}')p++;return {k:'g',v:r};}
+    if(tk[0]==='\\')return cmd(tk.slice(1));
+    return {k:'t',v:tk};
+  }
+  function cmd(name){
+    if(name==='frac'||name==='dfrac'||name==='tfrac'){const a=atomOne(),b=atomOne();return {k:'n',v:[new D.MathFraction({numerator:flat(a),denominator:flat(b)})]};}
+    if(name==='binom'){const a=atomOne(),b=atomOne();return {k:'n',v:[run('('),...flat(a),run(' '),...flat(b),run(')')]};}
+    if(name==='sqrt'){
+      let deg=null;
+      if(T[p]==='['){p++;let ds='';while(p<T.length&&T[p]!==']')ds+=T[p++];p++;deg=[run(ds)];}
+      const a=atomOne();
+      return {k:'n',v:[new D.MathRadical({children:flat(a),degree:deg||undefined})]};
+    }
+    if(TEXTLIKE.has(name))return {k:'t',v:rawGroup()};
+    if(name==='left'||name==='right'){
+      const d=T[p++]||'';
+      const m={'.':'','\\{':'{','\\}':'}','\\|':'‖','\\langle':'⟨','\\rangle':'⟩','\\lfloor':'⌊','\\rfloor':'⌋','\\lceil':'⌈','\\rceil':'⌉'};
+      return {k:'t',v:m[d]!==undefined?m[d]:d};
+    }
+    if(TEXCOMB[name])return accent(name);
+    if(name==='begin'||name==='end')throw new Error('env');
+    if(TEXSYM[name]!==undefined)return {k:'t',v:TEXSYM[name]};
+    if(FUNCS.has(name))return {k:'t',v:name};
+    return {k:'t',v:'\\'+name};
+  }
+  function accent(name){
+    const a=atomOne(),comb=TEXCOMB[name];
+    /* ສະເພາະຕົວອັກສອນດ່ຽວ/ຂໍ້ຄວາມ ໃຊ້ອັກສອນປະສົມ */
+    const txt=(function g(x){if(Array.isArray(x))return x.map(g).join('');if(x.k==='t')return x.v;if(x.k==='g')return g(x.v);return null;})(a);
+    if(txt===null||txt==='')return a;
+    return {k:'t',v:txt.split('').map(c=>c+comb).join('')};
+  }
+  function withScripts(base){
+    if(base===null)return {k:'t',v:''};
+    let sb=null,sp=null;
+    for(;;){
+      let q=p;while(isWs(T[q]))q++;
+      if(T[q]==='^'){p=q+1;sp=atomOne();}
+      else if(T[q]==='_'){p=q+1;sb=atomOne();}
+      else break;
+    }
+    if(!sb&&!sp)return base;
+    const bc=flat(base),ch=bc.length?bc:[run('')];
+    let node;
+    if(sb&&sp)node=new D.MathSubSuperScript({children:ch,subScript:flat(sb),superScript:flat(sp)});
+    else if(sp)node=new D.MathSuperScript({children:ch,superScript:flat(sp)});
+    else node=new D.MathSubScript({children:ch,subScript:flat(sb)});
+    return {k:'n',v:[node]};
+  }
+  function seq(){
+    const out=[];
+    while(p<T.length&&T[p]!=='}'){
+      if(isWs(T[p])){p++;continue;}
+      if(T[p][0]==='\\'&&TEXCOMB[T[p].slice(1)]){const nm=T[p++].slice(1);out.push(withScripts(accent(nm)));continue;}
+      out.push(withScripts(atom()));
+    }
+    return out;
+  }
+  let all=[];
+  while(p<T.length){all=all.concat(seq());if(p<T.length)p++;}
+  return flat(all);
+}
+
+function extractBlocks(dom){
+  const blocks=[];
+  const walk=(node,bold,st,inLi)=>{
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){const t=n.nodeValue;st.cur.text+=t;st.cur.bm+=(bold?'1':'0').repeat(t.length);}
+      else if(n.nodeType===1){
+        const tg=n.tagName;
+        if(tg==='BR'){st.lines.push(st.cur);st.cur={text:'',bm:''};}
+        else if(tg==='OL'||tg==='UL')return;
+        else if(tg==='P'&&inLi)return;
+        else walk(n,bold||tg==='STRONG'||tg==='B'||tg==='U',st,inLi);
+      }
+    });
+  };
+  dom.querySelectorAll('#r p, #r li').forEach(el=>{
+    const isLi=el.tagName==='LI',st={lines:[],cur:{text:'',bm:''}};
+    walk(el,false,st,isLi);st.lines.push(st.cur);
+    let depth=0;
+    if(isLi)for(let a=el.parentElement;a&&a.id!=='r';a=a.parentElement){if(a.tagName==='OL'||a.tagName==='UL')depth++;}
+    st.lines.forEach(l0=>{
+      const l=normLine(l0),text=l.text;if(!text)return;
+      if(OPT_RE.test(text)){
+        const re=new RegExp(INLINE_OPT_SPLIT.source,'g'),starts=[0],ends=[];let m;
+        while((m=re.exec(text))){ends.push(m.index);starts.push(m.index+m[0].length);}
+        ends.push(text.length);
+        if(starts.length>1){
+          starts.forEach((s,i)=>blocks.push({text:text.slice(s,ends[i]),marked:countBold(l.bm.slice(s,ends[i])),li:isLi,depth:depth}));
+          return;
+        }
+      }
+      blocks.push({text:text,marked:countBold(l.bm),li:isLi,depth:depth});
+    });
+  });
+  return blocks;
+}
+async function parseDocx(file){
+  let blocks,info={images:0,mathtype:0,formulas:0,imgs:{}};
+  try{const x=await extractBlocksXml(file);blocks=x.blocks;info=x;}
+  catch(e){
+    if(typeof mammoth==='undefined')throw new Error('ໂຫຼດໄລບຣາຣີອ່ານ Word ບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)');
+    const res=await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()},{styleMap:['u => u']});
+    const dom=new DOMParser().parseFromString('<div id="r">'+res.value+'</div>','text/html');
+    blocks=extractBlocks(dom);
+  }
+  const isOpt=b=>OPT_RE.test(b.text),isQ=b=>Q_RE.test(b.text),isSec=b=>SEC_RE.test(b.text)&&!Q_RE.test(b.text)&&!OPT_RE.test(b.text);
+  const unlabeledLi=b=>b.li&&!isQ(b)&&!isOpt(b)&&!isSec(b)&&!KEY_RE.test(b.text);
+  const nestedAuto=blocks.some(b=>b.li&&b.depth>=2&&unlabeledLi(b));
+  const labeledQ=blocks.some(b=>!b.li&&isQ(b));
+  const anyUnlabeledLi=blocks.some(unlabeledLi);
+  const optsAreList=!nestedAuto&&labeledQ&&anyUnlabeledLi;
+  const liQuestions=!nestedAuto&&!labeledQ&&anyUnlabeledLi;
+  const noLabels=!blocks.some(b=>isQ(b)||isOpt(b))&&!blocks.some(b=>b.li);
+  const qs=[],key={};let cur=null,section='',inKey=false,guess='';
+  const addPairs=t=>{for(const m of t.matchAll(PAIR_RE))key[+m[1]]=LETTER_IDX[m[2].toUpperCase()];};
+  const newQ=t=>{cur={section:section,text:t,options:[],marked:[],answer:-1,points:1};qs.push(cur);};
+  const addOpt=(t,m)=>{let ix=0;while(cur.options[ix]!==undefined)ix++;cur.options[ix]=t;cur.marked[ix]=m;};
+
+  if(noLabels){
+    /* ບໍ່ມີເລກຂໍ້/ອັກສອນຕົວເລືອກເລີຍ: ຄາດເດົາວ່າ 1 ແຖວ = ຄຳຖາມ ແລະ ແຖວຖັດໄປ = ຕົວເລືອກ ຕາມຈຳນວນທີ່ຫານລົງຕົວ */
+    const body=blocks.filter(b=>!isSec(b)&&!(KEY_RE.test(b.text)));
+    const k=[4,3,5,2].find(x=>body.length>0&&body.length%(x+1)===0);
+    if(k){
+      guess='ບໍ່ພົບເລກຂໍ້/ຕົວອັກສອນໃນໄຟລ໌ — ຄາດເດົາວ່າ 1 ແຖວ = ຄຳຖາມ ຕາມດ້ວຍ '+k+' ແຖວ = ຕົວເລືອກ (ກະລຸນາກວດຄືນ)';
+      let n=0;
+      blocks.forEach(b=>{
+        if(isSec(b)){section=b.text;return;}
+        if(KEY_RE.test(b.text))return;
+        if(n%(k+1)===0)newQ(b.text);else addOpt(b.text,b.marked);
+        n++;
+      });
+    }
+  }
+  if(!qs.length){
+    for(const b of blocks){
+      const t=b.text;
+      if(inKey){addPairs(t);continue;}
+      if(cur&&!b.li&&/^(\[\[img:\w+\]\]\s*)+$/.test(t)){cur.text+=' '+t;continue;}
+      const mk=t.match(KEY_RE);
+      if(mk&&/\d{1,3}\s*[\.\-:\)]?\s*[A-Ea-eກຂຄງຈ]/.test(mk[2])){inKey=true;addPairs(mk[2]);continue;}
+      if(isSec(b)){section=t;continue;}
+      const mo=t.match(OPT_RE),mq=t.match(Q_RE);
+      if(!mo&&!mq&&b.li){
+        if(nestedAuto){if(b.depth>=2&&cur)addOpt(t,b.marked);else newQ(t);continue;}
+        if(optsAreList&&cur){addOpt(t,b.marked);continue;}
+        newQ(t);continue;
+      }
+      if(mo&&cur){const ix=LETTER_IDX[mo[1].toUpperCase()];cur.options[ix]=mo[2];cur.marked[ix]=b.marked;continue;}
+      if(mq){newQ(mq[2]);continue;}
+      if(liQuestions&&cur){addOpt(t,b.marked);continue;}
+      if(cur&&!cur.options.some(Boolean))cur.text+=' '+t;
+      else newQ(t);
+    }
+  }
+  let maxO=2;
+  qs.forEach(q=>q.options.forEach((o,i)=>{if(o)maxO=Math.max(maxO,i+1);}));
+  maxO=Math.min(5,maxO);
+  qs.forEach((q,i)=>{
+    const mk=Array.from({length:5},(_,k)=>(q.marked[k]>0?k:-1)).filter(x=>x>=0);
+    q.answer=mk.length===1?mk[0]:-1;
+    if(key[i+1]!==undefined)q.answer=key[i+1];
+    q.options=Array.from({length:maxO},(_,k)=>(q.options[k]&&q.options[k]!==PH_O)?q.options[k]:'');
+    if(q.text===PH_Q)q.text='';
+    delete q.marked;
+  });
+  return {questions:qs,numOpt:maxO,guess:guess,info:info};
+}
+$('#docxFile').onchange=async ev=>{
+  const f=ev.target.files[0],m=$('#parseMsg');if(!f)return;
+  if(!/\.docx$/i.test(f.name))return say(m,'ຮອງຮັບສະເພາະ .docx — ຖ້າເປັນ .doc ໃຫ້ເປີດໃນ Word ແລ້ວ Save As ເປັນ .docx',false);
+  try{
+    say(m,'ກຳລັງອ່ານໄຟລ໌...');
+    const r=await parseDocx(f);
+    if(!r.questions.length)return say(m,'ບໍ່ພົບຂໍ້ສອບ — ກວດຮູບແບບ "1. ຄຳຖາມ" ແລະ "A. ຕົວເລືອກ"',false);
+    IMG=Object.assign({},r.info.imgs||{});
+    EX.questions=r.questions;$('#exNumOpt').value=String(r.numOpt);renderQ();
+    const miss=r.questions.filter(q=>q.answer<0).length;
+    const noTxt=r.questions.map((q,i)=>q.text.trim()?0:i+1).filter(Boolean),noOpt=r.questions.map((q,i)=>q.options.some(Boolean)?0:i+1).filter(Boolean);
+    say(m,`ອ່ານໄດ້ ${r.questions.length} ຂໍ້, ${r.numOpt} ຕົວເລືອກ`+(r.guess?' — '+r.guess:'')+(noTxt.length?` — ⚠ ຂໍ້ທີ່ບໍ່ມີຄຳຖາມ: ${noTxt.slice(0,12).join(', ')}`:'')+(noOpt.length?` — ⚠ ຂໍ້ທີ່ບໍ່ມີຕົວເລືອກ: ${noOpt.slice(0,12).join(', ')}`:'')+(r.info.formulas?` — ພົບສູດ/ສົມຜົນ ${r.info.formulas} ຈຸດ (ເກັບເປັນ $…$)`:'')+(r.info.mathtype?` — ⚠ ພົບສູດແບບ MathType/ຮູບ ${r.info.mathtype} ຈຸດ ອ່ານບໍ່ໄດ້ (ໃຫ້ພິມໃໝ່ດ້ວຍ Insert > Equation)`:'')+(r.info.imgOk?` — ນຳເຂົ້າຮູບ ${r.info.imgOk} ຮູບ ໃສ່ຂໍ້ທີ່ກ່ຽວຂ້ອງແລ້ວ`:'')+(r.info.images?` — ⚠ ມີຮູບ ${r.info.images} ຮູບ ທີ່ນຳເຂົ້າບໍ່ໄດ້ (ຮູບແບບ EMF/WMF ຫຼື ວາດໃນ Word) ໃຫ້ແປງເປັນ PNG/JPG`:'')+(miss?` — ຍັງບໍ່ພົບຄຳຕອບ ${miss} ຂໍ້ ກະລຸນາເລືອກໃນຕາຕະລາງລຸ່ມ`:' — ພົບຄຳຕອບຄົບທຸກຂໍ້'),miss===0);
+  }catch(e){say(m,e.message,false);}
+};
+
+/* ============================== ຂໍ້ສອບ: ບັນທຶກ / ໂຫຼດ / ສ້າງເຈ້ຍ ============================== */
+function collectExam(){
+  const code=$('#exSubject').value;
+  if(!code){alert('ເລືອກວິຊາກ່ອນ (ເພີ່ມວິຊາໃນໜ້າຕັ້ງຄ່າ)');return null;}
+  if(!EX.questions.length){alert('ຍັງບໍ່ມີຂໍ້ສອບ');return null;}
+  const no=curNo(),sj=DB.subjects.find(s=>s.code===code)||{};
+  return {subjectCode:code,subjectName:sj.name||'',roundKey:$('#exRound').value,title:$('#exTitle').value.trim(),
+    numQ:EX.questions.length,numOpt:no,labelStyle:$('#exStyle').value,layout:Object.assign({},EX.layout||{}),
+    questions:EX.questions.map(q=>({section:q.section,text:q.text,options:q.options.slice(0,no),answer:q.answer,points:q.points})),
+    images:(function(){const o={},all=EX.questions.map(q=>(q.text||'')+' '+(q.options||[]).slice(0,no).join(' ')).join(' ');
+      all.replace(new RegExp(IMG_RE.source,'g'),(m,k)=>{if(IMG[k])o[k]=IMG[k];return m;});return o;})()};
+}
+async function saveExamNow(m){
+  const ex=collectExam();if(!ex)return;
+  if(ex.numQ>MAXQ)return say(m,'ເກີນ '+MAXQ+' ຂໍ້',false);
+  const miss=ex.questions.filter(q=>q.answer<0).length;
+  if(miss&&!confirm(`ຍັງມີ ${miss} ຂໍ້ທີ່ບໍ່ມີຄຳຕອບ (ຈະບໍ່ຖືກນັບຄະແນນ). ບັນທຶກຕໍ່ບໍ?`))return;
+  try{say(m,'ກຳລັງບັນທຶກ...');const j=await api('saveExam',{exam:ex});
+    delete examCache[j.examId];
+    say(m,'ບັນທຶກແລ້ວ ✓ '+j.examId+(j.fullTextStored?'':' (ຂໍ້ສອບຍາວເກີນ: ເກັບສະເພາະຄຳຕອບ ແລະ ຄະແນນ)'));
+    const g=await api('getInit');DB.exams=g.exams;
+  }catch(e){say(m,e.message,false);}
+}
+$('#btnSaveExam').onclick=()=>saveExamNow($('#saveExMsg'));
+$('#btnLoadExam').onclick=async()=>{
+  const m=$('#exMsg'),id=$('#exSubject').value+'_'+$('#exRound').value;
+  try{
+    const e=(await api('getExam',{examId:id})).exam;
+    $('#exStyle').value=e.labelStyle||'abcd';$('#exNumOpt').value=String(e.numOpt);$('#exTitle').value=e.title||'';
+    EX.questions=e.questions||e.key.map(k=>({section:k.s||'',text:'',options:[],answer:k.a,points:k.p}));
+    EX.layout=e.layout||{};IMG=Object.assign({},e.images||{});
+    renderQ();syncVerUI();say(m,'ໂຫຼດແລ້ວ '+e.numQ+' ຂໍ້'+(e.questions?'':' (ມີສະເພາະຄຳຕອບ ບໍ່ມີຕົວຂໍ້ຄວາມ)'));
+  }catch(e){say(m,e.message,false);}
+};
+
+/* ============================== ນຳຂໍ້ສອບເກົ່າຄືນ ============================== */
+function subjOf(code){return DB.subjects.find(x=>x.code===code)||{code:code,name:code,grade:''};}
+async function openOld(){
+  const box=$('#oldBox'),m=$('#exMsg');box.hidden=false;
+  try{const g=await api('getInit');DB.exams=g.exams;DB.subjects=g.subjects||DB.subjects;}catch(e){say(m,e.message,false);}
+  $('#oldGrade').innerHTML='<option value="">ທຸກຊັ້ນ</option>'+allGrades().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+  fillOldSubj();
+}
+function fillOldSubj(){
+  const g=$('#oldGrade').value,has=g!=='';
+  const list=DB.subjects.filter(x=>!has||!x.grade||x.grade===g);
+  const cur=$('#oldSubj').value;
+  $('#oldSubj').innerHTML='<option value="">ທຸກວິຊາ</option>'+list.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.name)+' ('+esc(x.code)+')</option>').join('');
+  if(list.some(x=>x.code===cur))$('#oldSubj').value=cur;
+  renderOld();
+}
+function renderOld(){
+  const g=$('#oldGrade').value,sc=$('#oldSubj').value,gSel=$('#oldGrade').selectedIndex>0;
+  const rows=DB.exams.filter(e=>{const sj=subjOf(e.subjectCode);return (!gSel||!sj.grade||sj.grade===g)&&(!sc||e.subjectCode===sc);});
+  $('#oldList').innerHTML=rows.length?rows.map(e=>{const sj=subjOf(e.subjectCode);
+    return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef"><div><b>'+esc(sj.name)+'</b> '+(sj.grade?'· '+esc(sj.grade):'')+' · '+esc(roundLabel(e.roundKey))+'<div class="hint" style="margin:0">'+esc(e.title||'')+' '+e.numQ+' ຂໍ້</div></div><span style="display:flex;gap:6px"><button class="btn" data-old="'+esc(e.examId)+'">ນຳມາໃຊ້</button><button class="btn" style="color:var(--bad)" data-olddel="'+esc(e.examId)+'">ລຶບ</button></span></div>';}).join('')
+    :'<div class="hint">ບໍ່ພົບຂໍ້ສອບທີ່ບັນທຶກໄວ້ຕາມຕົວກອງນີ້</div>';
+}
+async function useOld(id){
+  const m=$('#exMsg');
+  if(EX.questions.some(q=>(q.text||'').trim())&&!confirm('ຕາຕະລາງຂໍ້ສອບປັດຈຸບັນມີເນື້ອຫາຢູ່ ຈະຖືກແທນທີ່ດ້ວຍຂໍ້ສອບເກົ່າ. ດຳເນີນຕໍ່ບໍ?'))return;
+  try{
+    const e=(await api('getExam',{examId:id})).exam;
+    if(!$('#exSubject').querySelector('option[value="'+e.subjectCode+'"]')){$('#exGrade').value='__all';fillSubjOptions();}
+    const sel=$('#exSubject');if([...sel.options].some(o=>o.value===e.subjectCode)){sel.value=e.subjectCode}
+    $('#exStyle').value=e.labelStyle||'abcd';$('#exNumOpt').value=String(e.numOpt);$('#exTitle').value=e.title||'';
+    EX.questions=e.questions||e.key.map(k=>({section:k.s||'',text:'',options:[],answer:k.a,points:k.p}));
+    EX.layout=e.layout||{};IMG=Object.assign({},e.images||{});
+    renderQ();syncVerUI();
+    say(m,'ນຳຂໍ້ສອບເກົ່າມາແລ້ວ '+e.numQ+' ຂໍ້ (ຮອບເກົ່າ: '+roundLabel(e.roundKey)+') — ເລືອກຮອບໃໝ່ດ້ານເທິງ ແລ້ວກົດບັນທຶກ'+(e.questions?'':' ⚠ ມີສະເພາະຄຳຕອບ ບໍ່ມີຕົວຂໍ້ຄວາມ'));
+    $('#oldBox').hidden=true;window.scrollTo({top:0,behavior:'smooth'});
+  }catch(er){say(m,er.message,false);}
+}
+$('#btnOld').onclick=openOld;
+$('#oldGrade').onchange=fillOldSubj;$('#oldSubj').onchange=renderOld;
+$('#oldList').onclick=e=>{const b=e.target.closest('[data-old]');if(b)useOld(b.dataset.old);};
+$('#oldList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-olddel]');if(!b)return;
+  const id=b.dataset.olddel,ex=DB.exams.find(x=>x.examId===id)||{},m=$('#exMsg');
+  if(!confirm('ລຶບຂໍ້ສອບ "'+subjOf(ex.subjectCode).name+' · '+roundLabel(ex.roundKey)+'" ຖາວອນບໍ?\n(ຄະແນນນັກຮຽນທີ່ບັນທຶກແລ້ວຈະບໍ່ຖືກລຶບ ແຕ່ຈະກວດຂໍ້ສອບນີ້ບໍ່ໄດ້ອີກ)'))return;
+  try{
+    await api('deleteExam',{examId:id});
+    DB.exams=DB.exams.filter(x=>x.examId!==id);delete examCache[id];try{LS.set('omr_ex_'+id,'');}catch(x){}
+    renderOld();say(m,'ລຶບຂໍ້ສອບແລ້ວ');
+  }catch(er){say(m,er.message,false);}
+});
+
+function layoutFromUI(){
+  EX.layout=Object.assign(EX.layout||{},{school:$('#lySchool').value.trim(),rows:+$('#lyRows').value,r:+$('#lyR').value,
+    sep:$('#lySep').checked,date:$('#lyDate').checked,sign:$('#lySign').checked,help:$('#lyHelp').checked});
+}
+function renderSheet(){
+  const ex=collectExam();if(!ex)return;
+  $('#sheetHost').innerHTML=sheetSVG(ex);
+  const modal=$('#sheetModal'),base=Math.min(modal.clientWidth-20,794),z=+$('#lyZoom').value||1;
+  $('#sheetHost').style.width=Math.round(base*z)+'px';
+  const a=ansGeom(ex),L=LETTERS[ex.labelStyle];
+  $('#lyInfo').innerHTML='ຂໍ້ສອບ <b>'+ex.numQ+'</b> ຂໍ້ · ຕົວເລືອກ <b>'+L[0]+'–'+L[ex.numOpt-1]+'</b> · ຈັດເປັນ <b>'+a.cols+' ຖັນ × '+a.rows+' ແຖວ</b> · ລະຫັດວິຊາ <b>'+esc(String(ex.subjectCode).padStart(SUBJ_DIGITS,'0'))+'</b>'+
+    (a.rows!==(+EX.layout.rows||25)?' <span style="color:var(--bad)">(ປັບແຖວຕໍ່ຖັນເປັນ '+a.rows+' ເພື່ອໃຫ້ພໍດີກັບ '+ex.numQ+' ຂໍ້)</span>':'');
+}
+function onLy(e){
+  layoutFromUI();
+  if(e&&e.target&&e.target.id==='lyTitle')$('#exTitle').value=$('#lyTitle').value;
+  renderSheet();
+}
+$('#btnSheet').onclick=()=>{
+  const ex=collectExam();if(!ex)return;
+  if(ex.numQ>MAXQ)return alert('ເຈ້ຍ 1 ໃບຮອງຮັບສູງສຸດ '+MAXQ+' ຂໍ້');
+  const L=layoutOf(ex);
+  $('#lySchool').value=L.school||'';$('#lyTitle').value=$('#exTitle').value;
+  $('#lyRows').value=String(Math.min(25,Math.max(10,+L.rows||25)));$('#lyR').value=String(L.r);
+  $('#lySep').checked=!!L.sep;$('#lyDate').checked=!!L.date;$('#lySign').checked=!!L.sign;$('#lyHelp').checked=!!L.help;
+  $('#lyMsg').textContent='';
+  $('#sheetModal').classList.add('on');
+  layoutFromUI();renderSheet();
+};
+['lySchool','lyTitle','lyRows','lyR','lySep','lyDate','lySign','lyHelp','lyZoom'].forEach(id=>{
+  $('#'+id).addEventListener('input',onLy);$('#'+id).addEventListener('change',onLy);
+});
+$('#btnSaveLayout').onclick=()=>{layoutFromUI();saveExamNow($('#lyMsg'));};
+$('#btnCloseSheet').onclick=()=>$('#sheetModal').classList.remove('on');
+async function autoSaveLayout(){
+  try{layoutFromUI();const ex=collectExam();if(!ex)return;await api('saveExam',{exam:ex});delete examCache[ex.subjectCode+'_'+ex.roundKey];}catch(e){}
+}
+$('#btnPrint').onclick=async()=>{await autoSaveLayout();window.print();};
+/* ============================== ດາວໂຫຼດ PDF ============================== */
+const pdfLibs={};
+function loadScript(url,test){
+  if(test())return Promise.resolve();
+  if(pdfLibs[url])return pdfLibs[url];
+  return pdfLibs[url]=new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src=url;
+    sc.onload=()=>test()?res():rej(new Error('lib'));
+    sc.onerror=()=>{delete pdfLibs[url];rej(new Error('ໂຫຼດໄລບຣາຣີ PDF ບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)'));};
+    document.head.appendChild(sc);
+  });
+}
+const loadJsPDF=()=>loadScript('https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF);
+const loadH2C=()=>loadScript('https:\/\/cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+function pdfName(ex,kind){return kind+'_'+(ex.subjectCode||'exam')+'_'+ex.roundKey+'.pdf';}
+function savePdf(pdf,name,msgEl){
+  const blob=pdf.output('blob');downloadBlob(blob,name,msgEl);
+}
+async function sheetPdf(){
+  const m=$('#lyMsg'),ex=collectExam();if(!ex)return;
+  try{
+    layoutFromUI();say(m,'ກຳລັງບັນທຶກຮູບແບບ ແລະ ສ້າງ PDF...');await autoSaveLayout();
+    await loadJsPDF();
+    const svg=sheetSVG(ex).replace('<svg ','<svg width="2480" height="3508" ');
+    const img=new Image();
+    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('ສ້າງຮູບເຈ້ຍຄຳຕອບບໍ່ໄດ້'));img.src=url;});
+    const cv=document.createElement('canvas');cv.width=2480;cv.height=3508;
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,2480,3508);cx.drawImage(img,0,0,2480,3508);
+    URL.revokeObjectURL(url);
+    const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,210,297);
+    say(m,'ສ້າງ PDF ແລ້ວ ✓');savePdf(pdf,pdfName(ex,'answersheet'),m);
+  }catch(e){say(m,e.message,false);}
+}
+async function paperPdf(){
+  const m=$('#pDlMsg'),ex=collectExam();if(!ex)return;
+  const host=$('#paperHost');
+  try{
+    say(m,'ກຳລັງສ້າງ PDF (ອາດໃຊ້ເວລາໜ້ອຍໜຶ່ງ)...');
+    await Promise.all([loadJsPDF(),loadH2C(),waitFont()]);
+    try{await document.fonts.ready;}catch(e){}
+    await Promise.all(Array.prototype.map.call(host.querySelectorAll('img'),i=>i.decode?i.decode().catch(()=>{}):0));
+    const W=794,H=1123,SC=2,pad=53;
+    const wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;background:#fff';
+    const clone=host.cloneNode(true);clone.id='paperPdfTmp';
+    clone.style.cssText=host.style.cssText+';width:'+W+'px;margin:0';
+    clone.querySelectorAll('.pv').forEach(p=>{p.style.cssText='width:'+W+'px;padding:'+pad+'px;margin:0;box-shadow:none;min-height:0;box-sizing:border-box;background:#fff';});
+    wrap.appendChild(clone);document.body.appendChild(wrap);
+    const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    let first=true;const pvs=[...clone.querySelectorAll('.pv')];
+    for(let n=0;n<pvs.length;n++){
+      say(m,'ກຳລັງສ້າງ PDF... ໃບທີ '+(n+1)+'/'+pvs.length);
+      const cv=await html2canvas(pvs[n],{scale:SC,backgroundColor:'#fff',useCORS:true,logging:false});
+      const ph=H*SC;
+      const pr=pvs[n].getBoundingClientRect().top;
+      const tops=[...pvs[n].querySelectorAll('.pq,.psec')].map(e=>Math.round((e.getBoundingClientRect().top-pr)*SC)).filter(t=>t>0).sort((x,z)=>x-z);
+      for(let y=0;y<cv.height;){
+        let h=Math.min(ph,cv.height-y);
+        if(y+h<cv.height){const cut=tops.filter(t=>t>y+ph*0.5&&t<=y+ph).pop();if(cut)h=cut-y;}
+        const yy=y;y+=h;const pc=document.createElement('canvas');pc.width=cv.width;pc.height=ph;
+        const c2=pc.getContext('2d');c2.fillStyle='#fff';c2.fillRect(0,0,pc.width,ph);c2.drawImage(cv,0,yy,cv.width,h,0,0,cv.width,h);
+        if(!first)pdf.addPage('a4','portrait');first=false;
+        pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+      }
+    }
+    wrap.remove();
+    say(m,'ສ້າງ PDF ແລ້ວ ✓ ('+pdf.getNumberOfPages()+' ໜ້າ)');savePdf(pdf,pdfName(ex,'exam_paper'),m);
+  }catch(e){const w=document.getElementById('paperPdfTmp');if(w&&w.parentNode)w.parentNode.remove();say(m,e.message,false);}
+}
+$('#btnSheetPdf').onclick=sheetPdf;
+$('#btnPaperPdf').onclick=paperPdf;
+
+
+function sheetSVG(ex){
+  const nq=ex.numQ,no=ex.numOpt,L=LETTERS[ex.labelStyle]||LETTERS.abcd;
+  const code=String(ex.subjectCode).padStart(SUBJ_DIGITS,'0');
+  const T=(x,y,t,sz,extra)=>`<text x="${x}" y="${y}" font-size="${sz||3.4}" ${extra||''}>${esc(t)}</text>`;
+  const ln=(x1,x2,y)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#000" stroke-width=".25"/>`;
+  let s=`<svg xmlns="http:\/\/www.w3.org/2000/svg" viewBox="0 0 210 297" font-family="'Phetsarath OT','Noto Sans Lao',sans-serif" fill="#000"><rect width="210" height="297" fill="#fff"/>`;
+  G.fid.forEach(p=>{s+=`<rect x="${p[0]-5}" y="${p[1]-5}" width="10" height="10"/>`;});
+  s+=T(105,25,'ເຈ້ຍຄຳຕອບ'+(ex.title?' — '+ex.title:''),5.2,'text-anchor="middle" font-weight="700"');
+  s+=T(105,31,`${ex.subjectName||''} · ${roundLabel(ex.roundKey)}`,3.6,'text-anchor="middle"');
+  const Lo=layoutOf(ex);
+  if(Lo.school)s+=T(105,19,Lo.school,4.2,'text-anchor="middle" font-weight="600"');
+  if(Lo.date)s+=T(20,59.5,'ວັນທີສອບ:')+ln(38,80,60);
+  if(Lo.sign)s+=T(95,59.5,'ລາຍເຊັນຜູ້ຄຸມສອບ:')+ln(128,190,60);
+  s+=T(20,41,'ຊື່:')+ln(28,100,41.5)+T(108,41,'ນາມສະກຸນ:')+ln(130,190,41.5);
+  s+=T(20,51,'ຫ້ອງຮຽນ:')+ln(36,72,51.5)+T(80,51,'ຊັ້ນຮຽນ:')+ln(95,130,51.5)+T(140,51,'ລະຫັດວິຊາ:')+T(165,51,code,4,'font-weight="700"');
+  const grid=(g,n,title,filled)=>{
+    let o=T(g.x0+(n-1)*g.dx/2,g.y0-9,title,3.4,'text-anchor="middle" font-weight="600"');
+    for(let d=0;d<10;d++)o+=T(g.x0-6,g.y0+d*g.dy+1,d,2.8,'text-anchor="middle" fill="#666"');
+    for(let c=0;c<n;c++)for(let d=0;d<10;d++){
+      const on=filled&&filled[c]===d;
+      o+=`<circle cx="${g.x0+c*g.dx}" cy="${g.y0+d*g.dy}" r="${G.r}" fill="${on?'#000':'none'}" stroke="#000" stroke-width=".25"/>`;
+    }
+    return o;
+  };
+  s+=grid(G.idCol,ID_DIGITS,'ລະຫັດນັກຮຽນ (ທາສີ)',null);
+  s+=grid(G.subCol,SUBJ_DIGITS,'ລະຫັດວິຊາ (ພິມແລ້ວ)',code.split('').map(Number));
+  if(Lo.help){['ວິທີທາສີຄຳຕອບ','• ໃຊ້ສີດຳ ທາສີໃຫ້ເຕັມວົງ','• ແຕ່ລະຂໍ້ທາສີພຽງ 1 ວົງ','• ຢ່າຂີດຂ້າ ຢ່າພັບເຈ້ຍ','• ຖ້າທາສີຜິດ ໃຫ້ລົບໃຫ້ສະອາດ'].forEach((t,i)=>{
+    s+=T(140,72+i*5.5,t,3,i?'':'font-weight="700"');
+  });
+  s+=`<circle cx="143" cy="100" r="${G.r}" fill="#000"/>`+T(148,101,'ທາສີຖືກຕ້ອງ',3)+`<circle cx="172" cy="100" r="${G.r}" fill="none" stroke="#000" stroke-width=".25"/>`+T(177,101,'ບໍ່ທາສີ',3);}
+  const nvs=versionsOf(ex);
+  if(nvs>1){
+    s+=T(G.ver.x0-3,G.ver.y-9,'ຊຸດຂໍ້ສອບ (ທາສີ 1 ວົງ)',3.2,'font-weight="600"');
+    for(let i=0;i<nvs;i++){
+      s+=T(G.ver.x0+i*G.ver.dx,G.ver.y-3.6,i+1,2.8,'text-anchor="middle" fill="#666"');
+      s+=`<circle cx="${G.ver.x0+i*G.ver.dx}" cy="${G.ver.y}" r="${G.r}" fill="none" stroke="#000" stroke-width=".25"/>`;
+    }
+  }
+  s+=T(16,127,`ຄຳຕອບ (${nq} ຂໍ້)`,3.8,'font-weight="700"')+ln(16,194,129);
+  const a=ansGeom(ex),cols=a.cols;
+  for(let c=0;c<cols;c++){
+    const cx=a.x0+c*a.colW;
+    for(let o=0;o<no;o++)s+=T(cx+a.optX+o*a.optDx,a.y0-4.5,L[o],3.2,'text-anchor="middle" font-weight="600"');
+  }
+  for(let q=0;q<nq;q++){
+    const c=Math.floor(q/a.rows),r=q%a.rows,cx=a.x0+c*a.colW,cy=a.y0+r*a.rowH;
+    s+=T(cx+8,cy+1.1,q+1,3.2,'text-anchor="end"');
+    for(let o=0;o<no;o++)s+=`<circle cx="${cx+a.optX+o*a.optDx}" cy="${cy}" r="${a.r}" fill="none" stroke="#000" stroke-width=".25"/>`;
+    if(Lo.sep&&r%5===4&&r<a.rows-1&&q<nq-1)s+=`<line x1="${cx}" y1="${cy+a.rowH/2}" x2="${cx+a.optX+(no-1)*a.optDx+3}" y2="${cy+a.rowH/2}" stroke="#999" stroke-width=".15"/>`;
+  }
+  return s+'</svg>';
+}
+
+/* ============================== ສະແກນ: OpenCV ============================== */
+let cvPromise=null;
+function loadCV(){
+  if(cvPromise)return cvPromise;
+  cvPromise=new Promise((res,rej)=>{
+    if(window.cv&&window.cv.Mat)return res();
+    const s=document.createElement('script');s.async=true;s.src=CV_URL;
+    s.onload=()=>{
+      if(window.cv&&window.cv.Mat)res();
+      else if(window.cv instanceof Promise)window.cv.then(m=>{window.cv=m;res();});
+      else window.cv['onRuntimeInitialized']=()=>res();
+    };
+    s.onerror=()=>{cvPromise=null;rej(new Error('ໂຫຼດ OpenCV ບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)'));};
+    document.head.appendChild(s);
+  });
+  return cvPromise;
+}
+function findQuad(gray,keep){
+  const blur=keep(new cv.Mat());cv.GaussianBlur(gray,blur,new cv.Size(5,5),0);
+  const bs=Math.max(31,Math.round(Math.max(gray.cols,gray.rows)/16)|1);
+  const bin=keep(new cv.Mat());
+  cv.adaptiveThreshold(blur,bin,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY_INV,bs,15);
+  const cs=new cv.MatVector(),h=new cv.Mat();
+  cv.findContours(bin,cs,h,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+  const A=gray.cols*gray.rows,cand=[];
+  for(let i=0;i<cs.size();i++){
+    const ct=cs.get(i),a=cv.contourArea(ct);
+    if(a>A*0.0002&&a<A*0.02){
+      const rr=cv.minAreaRect(ct),w=rr.size.width,hh=rr.size.height;
+      if(w>0&&hh>0){
+        const ext=a/(w*hh),ar=w/hh;
+        if(ext>0.8&&ar>0.6&&ar<1.67)cand.push({x:rr.center.x,y:rr.center.y,a:a});
+      }
+    }
+    ct.delete();
+  }
+  cs.delete();h.delete();
+  if(cand.length<4)return null;
+  cand.sort((p,q)=>q.a-p.a);
+  const top=cand.slice(0,16);
+  const pick=f=>top.reduce((b,p)=>f(p)<f(b)?p:b);
+  const tl=pick(p=>p.x+p.y),br=pick(p=>-(p.x+p.y)),tr=pick(p=>-(p.x-p.y)),bl=pick(p=>p.x-p.y);
+  const q=[tl,tr,br,bl];
+  if(new Set(q).size<4)return null;
+  const as=q.map(p=>p.a).sort((x,y)=>x-y);
+  if(as[3]>as[0]*3)return null;
+  let area=0;for(let i=0;i<4;i++){const p=q[i],n=q[(i+1)%4];area+=p.x*n.y-n.x*p.y;}
+  if(Math.abs(area)/2<A*0.12)return null;
+  return q.map(p=>[p.x,p.y]);
+}
+function warp(gray,pts){
+  const W=210*PXMM,H=297*PXMM;
+  const src=cv.matFromArray(4,1,cv.CV_32FC2,pts.reduce((a,p)=>a.concat(p),[]));
+  const dst=cv.matFromArray(4,1,cv.CV_32FC2,G.fid.reduce((a,p)=>a.concat([p[0]*PXMM,p[1]*PXMM]),[]));
+  const M=cv.getPerspectiveTransform(src,dst),out=new cv.Mat();
+  cv.warpPerspective(gray,out,M,new cv.Size(W,H),cv.INTER_LINEAR,cv.BORDER_REPLICATE);
+  src.delete();dst.delete();M.delete();return out;
+}
+function binarize(w){
+  const b=new cv.Mat(),t=new cv.Mat();
+  cv.GaussianBlur(w,t,new cv.Size(3,3),0);
+  cv.adaptiveThreshold(t,b,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY_INV,41,12);
+  t.delete();return b;
+}
+function ratio(bin,xmm,ymm,rin){
+  const W=bin.cols,d=bin.data,cx=Math.round(xmm*PXMM),cy=Math.round(ymm*PXMM),R=Math.round((rin||G.rIn)*PXMM);
+  let n=0,on=0;
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+    if(dx*dx+dy*dy>R*R)continue;n++;if(d[(cy+dy)*W+cx+dx])on++;
+  }
+  return on/n;
+}
+const pickIdx=rs=>{const m=[];rs.forEach((v,i)=>{if(v>=FILL_T)m.push(i);});return m.length===1?m[0]:(m.length?-2:-1);};
+function readGrids(bin){
+  const grab=(g,n)=>{const out=[];for(let c=0;c<n;c++){const rs=[];for(let d=0;d<10;d++)rs.push(ratio(bin,g.x0+c*g.dx,g.y0+d*g.dy));out.push(pickIdx(rs));}return out;};
+  return {id:grab(G.idCol,ID_DIGITS),sub:grab(G.subCol,SUBJ_DIGITS)};
+}
+let lastShot=null;
+function gradeAns(exam,ver,ans){
+  const key=keyFor(exam,ver);let score=0,max=0;const wrong=[],blank=[],multi=[],nokey=[];
+  for(let q=0;q<exam.numQ;q++){
+    const k=key[q];if(!k)continue;
+    max+=k.p;
+    if(k.a<0){nokey.push(q+1);continue;}
+    if(ans[q]===-1)blank.push(q+1);
+    else if(ans[q]===-2)multi.push(q+1);
+    else if(ans[q]===k.a)score+=k.p;
+    else wrong.push(q+1);
+  }
+  return {score:Math.round(score*100)/100,max:Math.round(max*100)/100,wrong:wrong,blank:blank,multi:multi,nokey:nokey,key:key};
+}
+function recognize(canvas,exam){
+  const mats=[],keep=m=>{mats.push(m);return m;};
+  try{
+    const src=keep(cv.imread(canvas));
+    let gray=keep(new cv.Mat());cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+    const md=Math.max(gray.cols,gray.rows);
+    if(md>2000){const g2=keep(new cv.Mat()),sc=2000/md;cv.resize(gray,g2,new cv.Size(0,0),sc,sc,cv.INTER_AREA);gray=g2;}
+    const quad=findQuad(gray,keep);
+    if(!quad)throw new Error('ຫາເຄື່ອງໝາຍມຸມດຳທັງ 4 ບໍ່ເຫັນ — ຖ່າຍໃຫ້ເຫັນເຈ້ຍທັງແຜ່ນ, ແສງພໍ, ວາງເຈ້ຍໃຫ້ຮາບ ແລ້ວລອງໃໝ່');
+    const want=String(exam.subjectCode).padStart(SUBJ_DIGITS,'0').split('').map(Number);
+    let best=null;
+    for(let k=0;k<4;k++){                       /* ລອງ 4 ທິດ ເລືອກທິດທີ່ອ່ານລະຫັດວິຊາ (ພິມໄວ້ແລ້ວ) ຖືກທີ່ສຸດ */
+      const pts=quad.slice(k).concat(quad.slice(0,k));
+      const w=warp(gray,pts),bin=binarize(w),gr=readGrids(bin);
+      const sc=gr.sub.reduce((s,v,i)=>s+(v===want[i]?1:0),0);
+      if(!best||sc>best.sc){if(best){best.w.delete();best.bin.delete();}best={sc:sc,w:w,bin:bin,gr:gr};}
+      else{w.delete();bin.delete();}
+      if(sc===SUBJ_DIGITS)break;
+    }
+    const no=exam.numOpt,nq=exam.numQ;
+    const readAns=ex2=>{const a=ansGeom(ex2),out=[],rr=[];
+      for(let q=0;q<nq;q++){const col=Math.floor(q/a.rows),row=q%a.rows,rs=[];
+        for(let o=0;o<no;o++)rs.push(ratio(best.bin,a.x0+col*a.colW+a.optX+o*a.optDx,a.y0+row*a.rowH,a.rIn));
+        rr.push(rs);out.push(pickIdx(rs));}
+      return {ans:out,rat:rr,rows:a.rows};};
+    const qual=r=>r.ans.reduce((t,v)=>t+(v>=0?1:v===-2?-1:0),0);
+    let rd=readAns(exam),autoRows=0;
+    if(qual(rd)<nq*0.7){          /* ຮູບແບບເຈ້ຍອາດບໍ່ກົງກັບທີ່ບັນທຶກ → ລອງຈຳນວນແຖວຕໍ່ຖັນອື່ນ */
+      let bestQ=qual(rd),bestEx=exam;
+      for(let r=Math.ceil(nq/4);r<=25;r++){
+        if(r===rd.rows)continue;
+        const ex2=Object.assign({},exam,{layout:Object.assign({},exam.layout||{},{rows:r})}),t=readAns(ex2),qv=qual(t);
+        if(qv>bestQ+2){bestQ=qv;rd=t;bestEx=ex2;autoRows=r;}
+      }
+      exam=bestEx;
+    }
+    const ans=rd.ans,rat=rd.rat;
+    let ver=1,verOk=true;const nv=versionsOf(exam);
+    if(nv>1){
+      const vr=[];for(let i=0;i<nv;i++)vr.push(ratio(best.bin,G.ver.x0+i*G.ver.dx,G.ver.y));
+      const pi=pickIdx(vr);best.gr.verIdx=pi;if(pi>=0)ver=pi+1;else verOk=false;
+    }
+    const g0=gradeAns(exam,ver,ans);
+    const out=document.getElementById('resCanvas');
+    cv.imshow(out,best.w);
+    lastShot=document.createElement('canvas');lastShot.width=out.width;lastShot.height=out.height;lastShot.getContext('2d').drawImage(out,0,0);
+    drawOverlay(out,Object.assign({},exam,{key:g0.key}),ans,best.gr);
+    best.w.delete();best.bin.delete();
+    return Object.assign({autoRows:autoRows,id:best.gr.id.map(v=>v>=0?v:'?').join(''),subjOk:best.sc,nq:nq,ver:ver,verOk:verOk,nv:nv,ans:ans,gr:best.gr},g0);
+  }finally{mats.forEach(m=>{try{m.delete();}catch(e){}});}
+}
+function drawOverlay(canvas,exam,ans,gr){
+  const ctx=canvas.getContext('2d'),R=G.r*PXMM,ag=ansGeom(exam),RA=ag.r*PXMM;
+  ctx.lineWidth=2;
+  for(let q=0;q<exam.numQ;q++){
+    const col=Math.floor(q/ag.rows),row=q%ag.rows,k=exam.key[q],ka=k?k.a:-1;
+    for(let o=0;o<exam.numOpt;o++){
+      const x=(ag.x0+col*ag.colW+ag.optX+o*ag.optDx)*PXMM,y=(ag.y0+row*ag.rowH)*PXMM;
+      const marked=ans[q]===o||(ans[q]===-2);
+      if(ans[q]===o){ctx.fillStyle=ka===o?'rgba(24,128,56,.6)':'rgba(217,48,37,.6)';ctx.beginPath();ctx.arc(x,y,RA,0,7);ctx.fill();}
+      if(ka===o&&ans[q]!==o){ctx.strokeStyle='#1a73e8';ctx.beginPath();ctx.arc(x,y,RA+2,0,7);ctx.stroke();}
+      void marked;
+    }
+  }
+  const mark=(g,arr,n)=>arr.forEach((v,c)=>{
+    if(v>=0){ctx.fillStyle='rgba(24,128,56,.5)';ctx.beginPath();ctx.arc((g.x0+c*g.dx)*PXMM,(g.y0+v*g.dy)*PXMM,R,0,7);ctx.fill();}
+    else{ctx.strokeStyle='#d93025';ctx.strokeRect((g.x0+c*g.dx-3)*PXMM,(g.y0-3)*PXMM,6*PXMM,48*PXMM);}
+  });
+  mark(G.idCol,gr.id);mark(G.subCol,gr.sub);
+  if(gr.verIdx>=0&&versionsOf(exam)>1){ctx.fillStyle='rgba(24,128,56,.5)';ctx.beginPath();ctx.arc((G.ver.x0+gr.verIdx*G.ver.dx)*PXMM,G.ver.y*PXMM,R,0,7);ctx.fill();}
+}
+
+/* ============================== ສະແກນ: ໜ້າຈໍ ============================== */
+let curExam=null,lastRes=null,computedScore=0,stream=null;
+async function getExamFull(id){
+  try{
+    const j=await api('getExam',{examId:id,noImg:true});examCache[id]=j.exam;
+    try{LS.set('omr_ex_'+id,JSON.stringify(j.exam));}catch(e){}
+  }catch(e){
+    const c=LS.get('omr_ex_'+id);if(c)examCache[id]=JSON.parse(c);else throw e;
+  }
+  return examCache[id];
+}
+function initScan(){
+  $('#scExam').innerHTML=DB.exams.length?DB.exams.map(e=>{
+    const sj=DB.subjects.find(s=>s.code===e.subjectCode)||{};
+    return `<option value="${esc(e.examId)}">${esc(e.subjectCode)} ${esc(sj.name||'')} — ${esc(roundLabel(e.roundKey))} (${e.numQ} ຂໍ້)</option>`;
+  }).join(''):'<option value="">ຍັງບໍ່ມີຂໍ້ສອບທີ່ບັນທຶກ</option>';
+  showQ();
+  $('#cvMsg').textContent='ກຳລັງໂຫຼດ OpenCV (ປະມານ 10 MB ຄັ້ງທຳອິດ)...';
+  loadCV().then(()=>{$('#cvMsg').textContent='OpenCV ພ້ອມແລ້ວ ✓';}).catch(e=>{$('#cvMsg').textContent=e.message;});
+}
+let remoteCam=null,popWin=null;
+let liveTimer=null,liveBusy=false,liveArmed=true,livePrev=null,liveStable=0,liveGone=0;
+const liveCv=document.createElement('canvas');
+function stopCam(){
+  if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  if(remoteCam){remoteCam=null;try{if(popWin&&!popWin.closed)popWin.close();}catch(e){}popWin=null;}
+  $('#camWrap').hidden=true;$('#btnCap').disabled=true;$('#btnCam').textContent='ເປີດກ້ອງສົດ';
+  $('#guide').classList.remove('ok');
+}
+async function openStream(){
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){const e=new Error('no mediaDevices');e.name='NoMediaDevices';throw e;}
+  try{
+    const st=await md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false});
+    try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
+      const adv=[];if(cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)adv.push({focusMode:'continuous'});
+      if(cp.exposureMode&&cp.exposureMode.indexOf('continuous')>=0)adv.push({exposureMode:'continuous'});
+      if(adv.length)await tr.applyConstraints({advanced:adv});}catch(e){}
+    return st;
+  }
+  catch(e){
+    if(e.name==='NotAllowedError'||e.name==='SecurityError')throw e;
+    return await md.getUserMedia({video:true,audio:false});
+  }
+}
+function camErrorText(e){
+  const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')return 'ເບຣົາເຊີບໍ່ອະນຸຍາດກ້ອງ — ກົດໄອຄອນກ້ອງ/ກະແຈໃນແຖບທີ່ຢູ່ ແລ້ວເລືອກ Allow. ຖ້າຍັງບໍ່ໄດ້ ແປວ່າໜ້ານີ້ຖືກບລັອກກ້ອງ ໃຫ້ໃຊ້ປຸ່ມ "ຖ່າຍຮູບດ້ວຍກ້ອງ" ແທນ';
+  if(n==='NotFoundError'||n==='OverconstrainedError'||n==='NoMediaDevices')return 'ບໍ່ພົບກ້ອງ ຫຼື ເບຣົາເຊີບໍ່ຮອງຮັບກ້ອງສົດ';
+  if(n==='NotReadableError')return 'ກ້ອງຖືກໃຊ້ໂດຍແອັບອື່ນຢູ່ — ປິດແອັບນັ້ນກ່ອນ';
+  return 'ເປີດກ້ອງບໍ່ໄດ້: '+(e&&e.message||e);
+}
+$('#btnCam').onclick=async()=>{
+  const lm=$('#liveMsg');
+  if(stream){stopCam();lm.textContent='';return;}
+  try{
+    lm.style.color='';lm.textContent='ກຳລັງເປີດກ້ອງ...';
+    stream=await openStream();
+    const v=$('#cam');v.srcObject=stream;await v.play();
+    $('#camWrap').hidden=false;$('#btnCap').disabled=false;$('#btnCam').textContent='ປິດກ້ອງ';
+    liveBusy=false;liveArmed=true;livePrev=null;liveStable=0;liveGone=0;
+    loadCV().catch(()=>{});
+    liveTimer=setInterval(liveTick,450);
+    lm.textContent='ເປີດກ້ອງແລ້ວ — ວາງເຈ້ຍໃຫ້ເຫັນສີ່ມຸມດຳທັງ 4 ແລ້ວຖືນິ່ງໆ';
+  }catch(e){stopCam();lm.style.color='var(--bad)';lm.textContent=camErrorText(e);}
+};
+function drawCamOv(quad,w,h,okc){
+  const ov=$('#camOv'),v=$('#cam');if(!ov||!v)return;
+  const W=ov.clientWidth,H=ov.clientHeight;if(ov.width!==W)ov.width=W;if(ov.height!==H)ov.height=H;
+  const x=ov.getContext('2d');x.clearRect(0,0,W,H);
+  if(!quad||!v.videoWidth)return;
+  const sc=Math.min(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*sc)/2,oy=(H-v.videoHeight*sc)/2,k=sc*v.videoWidth/w;
+  x.lineWidth=3;x.strokeStyle=okc?'#34a853':'#fbbc04';x.fillStyle=okc?'rgba(52,168,83,.15)':'rgba(251,188,4,.12)';
+  x.beginPath();quad.forEach((p,i)=>{const px=ox+p[0]*k,py=oy+p[1]*k;if(i)x.lineTo(px,py);else x.moveTo(px,py);});x.closePath();x.fill();x.stroke();
+}
+function quadCheck(quad,w,h){
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),t=d(quad[0],quad[1]),r=d(quad[1],quad[2]),bt=d(quad[2],quad[3]),l=d(quad[3],quad[0]);
+  const wid=(t+bt)/2,hei=(r+l)/2,area=Math.abs(quad.reduce((s,p,i)=>{const q=quad[(i+1)%4];return s+p[0]*q[1]-q[0]*p[1];},0))/2;
+  if(area<0.22*w*h)return 'ເຂົ້າໃກ້ເຈ້ຍອີກໜ້ອຍ (ໃຫ້ເຈ້ຍເຕັມຈໍ)';
+  const sk=Math.max(t/bt,bt/t,r/l,l/r);
+  if(sk>1.22)return 'ຖືກ້ອງໃຫ້ຊື່ ຂະໜານກັບເຈ້ຍ (ຢ່າເອຍງ)';
+  const ar=Math.max(wid,hei)/Math.min(wid,hei);
+  if(ar<1.25||ar>1.75)return 'ຕຳແໜ່ງເຈ້ຍບໍ່ຖືກ — ໃຫ້ເຫັນເຄື່ອງໝາຍດຳສີ່ມຸມຂອງເຈ້ຍແຜ່ນດຽວ';
+  return '';
+}
+function liveTick(){
+  if(!(stream||remoteCam)||liveBusy||!$('#autoScan').checked)return;
+  if(!$('#t-scan').classList.contains('on'))return;
+  if(!(window.cv&&cv.Mat))return;
+  const v=remoteCam?remoteCam.cv:$('#cam');if(!v.videoWidth)return;
+  const sc=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight));
+  liveCv.width=Math.round(v.videoWidth*sc);liveCv.height=Math.round(v.videoHeight*sc);
+  liveCv.getContext('2d').drawImage(v,0,0,liveCv.width,liveCv.height);
+  const mats=[],keep=m=>{mats.push(m);return m;};
+  let quad=null;
+  try{
+    const src=keep(cv.imread(liveCv)),gray=keep(new cv.Mat());
+    cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+    quad=findQuad(gray,keep);
+  }catch(e){quad=null;}
+  finally{mats.forEach(m=>{try{m.delete();}catch(e){}});}
+  const g=$('#guide'),lm=$('#liveMsg');
+  if(!quad){
+    g.classList.remove('ok');livePrev=null;liveStable=0;drawCamOv(null,1,1,false);
+    if(++liveGone>=2)liveArmed=true;
+    lm.style.color='';lm.textContent=liveArmed?'ຍັງບໍ່ເຫັນສີ່ມຸມດຳຄົບ — ຍ້າຍເຈ້ຍໃຫ້ເຫັນທັງແຜ່ນ ແລະ ແສງພໍ':'ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ...';
+    return;
+  }
+  liveGone=0;
+  if(!liveArmed){g.classList.remove('ok');lm.textContent='ເອົາເຈ້ຍໃບເກົ່າອອກ ແລ້ວວາງໃບຕໍ່ໄປ...';return;}
+  const qc=quadCheck(quad,liveCv.width,liveCv.height);
+  drawCamOv(quad,liveCv.width,liveCv.height,!qc);
+  if(qc){g.classList.remove('ok');livePrev=null;liveStable=0;lm.style.color='#b45309';lm.textContent=qc;return;}
+  g.classList.add('ok');
+  const cur=quad.map(p=>[p[0]/liveCv.width,p[1]/liveCv.height]);
+  let moved=1;
+  if(livePrev)moved=Math.max.apply(null,cur.map((p,i)=>Math.hypot(p[0]-livePrev[i][0],p[1]-livePrev[i][1])));
+  livePrev=cur;
+  liveStable=moved<0.015?liveStable+1:0;
+  lm.style.color='';lm.textContent=liveStable>=1?'ເຫັນເຈ້ຍແລ້ວ — ຖືນິ່ງໆ...':'ເຫັນເຈ້ຍ...';
+  if(liveStable>=3){
+    liveBusy=true;liveArmed=false;liveStable=0;
+    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+    c.getContext('2d').drawImage(v,0,0);
+    lm.textContent='ກຳລັງກວດ...';popSay('ກຳລັງກວດ...');
+    Promise.resolve(processCanvas(c)).finally(()=>{liveBusy=false;lm.textContent='ກວດແລ້ວ ✓ ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ (ຫຼື ກົດ "ຖ່າຍ ແລະ ກວດດຽວນີ້")';});
+  }
+}
+
+function popSay(){}
+$('#btnCap').onclick=()=>{
+  const v=remoteCam?remoteCam.cv:$('#cam');if(!v.videoWidth)return;
+  const c=document.createElement('canvas');
+  c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);processCanvas(c);
+};
+$('#scFile').onchange=$('#scFile2').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const bmp=await createImageBitmap(f),c=document.createElement('canvas');
+  c.width=bmp.width;c.height=bmp.height;c.getContext('2d').drawImage(bmp,0,0);
+  e.target.value='';processCanvas(c);
+};
+async function processCanvas(c){
+  const m=$('#cvMsg'),id=$('#scExam').value;
+  if(!id)return alert('ເລືອກຂໍ້ສອບກ່ອນ');
+  try{
+    m.textContent='ກຳລັງກວດ...';
+    await loadCV();
+    curExam=await getExamFull(id);
+    const r=recognize(c,curExam);
+    showResult(r);m.textContent='ກວດສຳເລັດ';
+    popSay('ລະຫັດ '+r.id+' · ຄະແນນ '+r.score+'/'+r.max+(r.nv>1?' · ຊຸດ '+r.ver:'')+' — ເອົາເຈ້ຍອອກ ແລ້ວວາງໃບຕໍ່ໄປ',true);
+  }catch(e){m.textContent=e.message;}
+}
+function renderInfo(r){
+  const info=[];
+  if(r.subjOk<SUBJ_DIGITS)info.push(['warn',`ລະຫັດວິຊາໃນເຈ້ຍອ່ານຕົງກັບຂໍ້ສອບທີ່ເລືອກພຽງ ${r.subjOk}/${SUBJ_DIGITS} ຫຼັກ — ກວດວ່າເລືອກຂໍ້ສອບຖືກ ຫຼື ຖ່າຍຊັດພໍ`]);
+  if(r.id.indexOf('?')>=0)info.push(['warn','ລະຫັດນັກຮຽນອ່ານບໍ່ຄົບ (ບໍ່ທາສີ ຫຼື ທາສີຊ້ອນ) — ພິມແກ້ໃນຊ່ອງດ້ານເທິງ']);
+  if(r.nv>1&&!r.verOk)info.push(['warn','ອ່ານ "ຊຸດຂໍ້ສອບ" ບໍ່ໄດ້ (ບໍ່ທາສີ ຫຼື ທາສີຊ້ອນ) — ເລືອກຊຸດດ້ວຍມືໃນຊ່ອງຂ້າງເທິງ (ຕອນນີ້ໃຊ້ຊຸດ 1)']);
+  if(r.autoRows)info.push(['warn','ຮູບແບບເຈ້ຍບໍ່ກົງກັບທີ່ບັນທຶກໄວ້ — ລະບົບປັບເປັນ '+r.autoRows+' ແຖວຕໍ່ຖັນ ໂດຍອັດຕະໂນມັດ. ໃຫ້ເຂົ້າ "ຂໍ້ສອບ → ເຈ້ຍຄຳຕອບ → ບັນທຶກຮູບແບບກັບຂໍ້ສອບ" ເພື່ອບໍ່ໃຫ້ເກີດຊ້ຳ']);
+  if(r.blank.length)info.push(['warn','ບໍ່ໄດ້ຕອບ: ຂໍ້ '+r.blank.join(', ')]);
+  if(r.multi.length)info.push(['warn','ທາສີຫຼາຍວົງ (ນັບ 0 ຄະແນນ): ຂໍ້ '+r.multi.join(', ')]);
+  if(r.nokey.length)info.push(['warn','ຂໍ້ທີ່ບໍ່ມີຄຳຕອບ (ບໍ່ນັບ): '+r.nokey.join(', ')]);
+  info.push(['good',(r.nv>1?`ຊຸດ ${r.ver} · `:'')+`ຕອບຖືກ ${r.nq-r.wrong.length-r.blank.length-r.multi.length-r.nokey.length}/${r.nq} ຂໍ້ — ຄະແນນ ${r.score}/${r.max}`+(r.wrong.length?` · ຜິດ: ຂໍ້ ${r.wrong.join(', ')}`:'')]);
+  $('#resInfo').innerHTML=info.map(i=>`<div class="${i[0]}">${esc(i[1])}</div>`).join('');
+}
+function showResult(r){
+  lastRes=r;computedScore=r.score;
+  $('#resCard').hidden=false;
+  $('#resId').value=r.id;$('#resScore').value=r.score;
+  $('#resMax').textContent='ຄະແນນເຕັມ '+r.max;
+  $('#saveMsg').textContent='';
+  $('#verRow').hidden=!(r.nv>1);
+  if(r.nv>1){
+    $('#resVer').innerHTML=Array.from({length:r.nv},(_,i)=>`<option value="${i+1}">ຊຸດ ${i+1}</option>`).join('');
+    $('#resVer').value=String(r.ver);
+  }
+  lookupName();
+  renderInfo(r);
+  $('#resCard').scrollIntoView({behavior:'smooth'});
+}
+$('#resVer').onchange=()=>{
+  if(!lastRes||!curExam)return;
+  const v=+$('#resVer').value,g=gradeAns(curExam,v,lastRes.ans);
+  lastRes=Object.assign(lastRes,g,{ver:v,verOk:true});
+  const out=$('#resCanvas');
+  if(lastShot){
+    out.getContext('2d').drawImage(lastShot,0,0);
+    drawOverlay(out,Object.assign({},curExam,{key:g.key}),lastRes.ans,Object.assign({},lastRes.gr,{verIdx:v-1}));
+  }
+  computedScore=g.score;$('#resScore').value=g.score;$('#resMax').textContent='ຄະແນນເຕັມ '+g.max;
+  renderInfo(lastRes);
+};
+function lookupName(){
+  const id=$('#resId').value.trim(),st=DB.students.find(s=>s.id===id),el=$('#resName');
+  if(st){el.style.color='';el.textContent=`${st.first} ${st.last} · ຫ້ອງ ${st.cls} · ${st.grade}`;}
+  else{el.style.color='var(--bad)';el.textContent=new RegExp('^\\d{'+ID_DIGITS+'}$').test(id)?'ບໍ່ພົບລະຫັດນີ້ໃນລາຍຊື່ນັກຮຽນ':'ລະຫັດຍັງບໍ່ຄົບ '+ID_DIGITS+' ຫຼັກ';}
+}
+$('#resId').oninput=lookupName;
+$('#btnNext').onclick=()=>{$('#resCard').hidden=true;window.scrollTo({top:0,behavior:'smooth'});};
+
+/* ------ ຄິວຄ້າງສົ່ງ (ເວລາບໍ່ມີເນັດ) ------ */
+const getQ=()=>JSON.parse(LS.get('omr_q')||'[]');
+const setQ=q=>{LS.set('omr_q',JSON.stringify(q));showQ();};
+function showQ(){
+  const n=getQ().length;
+  $('#qBox').innerHTML=n?`ຄິວລໍຖ້າສົ່ງ: <b>${n}</b> ລາຍການ <button class="btn" id="btnFlush">ສົ່ງຕອນນີ້</button>`:'';
+  const b=$('#btnFlush');if(b)b.onclick=flushQ;
+}
+async function flushQ(){
+  const q=getQ();
+  while(q.length){
+    try{await api('saveScore',q[0]);q.shift();setQ(q);}
+    catch(e){
+      if(e.network){alert('ຍັງບໍ່ມີອິນເຕີເນັດ');break;}
+      alert('ຂ້າມລາຍການ '+q[0].studentId+': '+e.message);q.shift();setQ(q);
+    }
+  }
+}
+$('#btnSaveScore').onclick=async()=>{
+  const m=$('#saveMsg'),id=$('#resId').value.trim(),score=parseFloat($('#resScore').value);
+  if(!new RegExp('^\\d{'+ID_DIGITS+'}$').test(id))return say(m,'ລະຫັດນັກຮຽນຕ້ອງເປັນຕົວເລກ '+ID_DIGITS+' ຫຼັກ',false);
+  if(isNaN(score))return say(m,'ໃສ່ຄະແນນ',false);
+  const payload={subjectCode:curExam.subjectCode,roundKey:curExam.roundKey,studentId:id,score:score,
+    source:(score===computedScore?'scan':'manual')+(lastRes&&lastRes.nv>1?' ຊຸດ'+lastRes.ver:'')};
+  try{
+    say(m,'ກຳລັງບັນທຶກ...');
+    const j=await api('saveScore',payload);
+    say(m,`ບັນທຶກແລ້ວ ✓ ${j.studentName} = ${score}`+(j.old!==null?` (ຂຽນທັບຄະແນນເກົ່າ ${j.old})`:''));
+    $('#btnSaveScore').disabled=true;setTimeout(()=>{$('#btnSaveScore').disabled=false;},800);
+    api('getRoundStatus',{roundKey:curExam.roundKey}).then(s=>{
+      $('#roundMsg').innerHTML=s.allComplete?`<b style="color:var(--ok)">ກວດຄົບທຸກວິຊາແລ້ວ (${s.completeCount}/${s.total} ຄົນ) — ລວມຄະແນນລົງ Sheet ແລ້ວ</b>`
+        :`ຄວາມຄືບໜ້າ: ນັກຮຽນທີ່ຄົບທຸກວິຊາ ${s.completeCount}/${s.total} ຄົນ`;
+    }).catch(()=>{});
+  }catch(e){
+    if(e.network){const q=getQ();q.push(payload);setQ(q);say(m,'ບໍ່ມີເນັດ — ເກັບໃນຄິວແລ້ວ ຈະສົ່ງຕອນຫຼັງ');}
+    else say(m,e.message,false);
+  }
+};
+
+/* ============================== ເບິ່ງຄະແນນລາຍເດືອນ ============================== */
+let RES=null,resRound=null;
+function initRes(){
+  if($('#rsChips').children.length)return;
+  $('#rsChips').innerHTML=ROUNDS.map(r=>`<button class="chip" data-k="${r.key}">${r.label}</button>`).join('');
+  $$('#rsChips .chip').forEach(b=>b.onclick=()=>{
+    $$('#rsChips .chip').forEach(x=>x.classList.toggle('on',x===b));resRound=b.dataset.k;loadRes();
+  });
+}
+async function loadRes(){
+  const m=$('#rsMsg');
+  try{
+    say(m,'ກຳລັງໂຫຼດ...');
+    RES=await api('getSummary',{roundKey:resRound});
+    const grades=[...new Set(RES.rows.map(r=>r.grade))].sort(),cls=[...new Set(RES.rows.map(r=>r.cls))].sort();
+    $('#rsGrade').innerHTML='<option value="">ທັງໝົດ</option>'+grades.map(g=>`<option>${esc(g)}</option>`).join('');
+    $('#rsClass').innerHTML='<option value="">ທັງໝົດ</option>'+cls.map(g=>`<option>${esc(g)}</option>`).join('');
+    say(m,`${roundLabel(resRound)} — ຄົບທຸກວິຊາ ${RES.completeCount}/${RES.total} ຄົນ`+(RES.allComplete?' ✓ ຄົບແລ້ວ':''));
+    renderRes();
+  }catch(e){say(m,e.message,false);}
+}
+function renderRes(){
+  if(!RES)return;
+  const g=$('#rsGrade').value,c=$('#rsClass').value,q=$('#rsSearch').value.trim().toLowerCase();
+  const rows=RES.rows.filter(r=>(!g||r.grade===g)&&(!c||r.cls===c)&&(!q||r.id.includes(q)||r.name.toLowerCase().includes(q)));
+  let h='<table><thead><tr><th>ລຳດັບ (ຫ້ອງ)</th><th>ລຳດັບ (ຊັ້ນ)</th><th>ລະຫັດ</th><th>ຊື່-ນາມສະກຸນ</th><th>ຫ້ອງ</th><th>ຊັ້ນ</th><th>ຄະແນນລວມ</th><th>ສະເລ່ຍ</th><th>ວິຊາ</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    h+=`<tr><td class="${r.rankClass===1?'rank1':''}">${r.rankClass||'—'}</td><td>${r.rankGrade||'—'}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td>${esc(r.grade)}</td><td><b>${r.total}</b></td><td>${r.avg}</td><td>${r.count}/${r.expected}${r.complete?'':' ⚠'}</td></tr>`;
+  });
+  $('#rsWrap').innerHTML=h+'</tbody></table>';
+}
+$('#rsGrade').onchange=$('#rsClass').onchange=$('#rsSearch').oninput=renderRes;
+$('#btnRebuild').onclick=async()=>{
+  if(!resRound)return alert('ເລືອກຮອບສອບກ່ອນ');
+  try{await api('rebuildSummary',{roundKey:resRound});await loadRes();say($('#rsMsg'),'ລວມຄະແນນ ແລະ ບັນທຶກລົງແຖບ Summary_'+resRound+' ແລ້ວ ✓');}
+  catch(e){say($('#rsMsg'),e.message,false);}
+};
+
+/* ============================== ໃບລາຍງານຄະແນນລວມຫ້ອງ ============================== */
+const gOf=r=>/^(ຍ|f)/i.test(r.gender||'')?'F':/^(ຊ|m)/i.test(r.gender||'')?'M':'';
+function cnt3(list){const f=list.filter(r=>gOf(r)==='F').length,m=list.filter(r=>gOf(r)==='M').length;return list.length+' ຄົນ, ຍິງ : '+f+' ຄົນ, ຊາຍ : '+m+' ຄົນ.';}
+const FONT_REP="'Phetsarath OT','Noto Sans Lao',sans-serif";
+const rotCache={};
+function rotImg(t){
+  if(rotCache[t])return rotCache[t];
+  const S=3,fs=13,c=document.createElement('canvas'),x=c.getContext('2d');
+  x.font='bold '+fs*S+'px '+FONT_REP;
+  const w=Math.ceil(x.measureText(t).width)+8*S,h=Math.ceil(fs*S*1.7);
+  c.width=h;c.height=w;
+  const y=c.getContext('2d');y.font='bold '+fs*S+'px '+FONT_REP;y.fillStyle='#000';y.textBaseline='middle';
+  y.translate(h/2,w-4*S);y.rotate(-Math.PI/2);y.fillText(t,0,0);
+  return rotCache[t]={src:c.toDataURL('image/png'),w:Math.round(h/S),h:Math.round(w/S)};
+}
+const rotTh=t=>{const r=rotImg(t);return '<th class="v"><img alt="'+esc(t)+'" src="'+r.src+'" width="'+r.w+'" height="'+r.h+'" style="display:block;margin:auto"></th>';};
+function renderClassRep(){
+  if(!RES)return alert('ເລືອກຮອບສອບກ່ອນ');
+  const g=$('#rsGrade').value,c=$('#rsClass').value,P=parseFloat($('#repPass').value);
+  const pass=isNaN(P)?5:P;
+  const rows=RES.rows.filter(r=>r.expected>0&&(!g||r.grade===g)&&(!c||r.cls===c));
+  if(!rows.length){$('#repWrap').innerHTML='<div class="hint">ບໍ່ມີນັກຮຽນ</div>';return;}
+  const groups={};rows.forEach(r=>{(groups[r.grade+'|'+r.cls]=groups[r.grade+'|'+r.cls]||[]).push(r);});
+  const sjAll=RES.subjects||[];let h='';
+  Object.keys(groups).sort().forEach(k=>{
+    const list=groups[k].slice().sort((a,b)=>(a.rankClass||9999)-(b.rankClass||9999)||a.id.localeCompare(b.id));
+    const codes=new Set();list.forEach(r=>(r.subs||[]).forEach(x=>codes.add(x)));
+    const sjs=sjAll.filter(x=>codes.has(x.code));
+    h+='<div class="rpage"><div class="rhd">ສະຫຼຸບຄະແນນ — '+esc(roundLabel(resRound))+' · ຊັ້ນ '+esc(list[0].grade)+' ຫ້ອງ '+esc(list[0].cls)+'</div>';
+    h+='<table class="rep"><thead><tr><th>ລ/ດ</th><th>ຊື່ ແລະ ນາມສະກຸນ</th>'+rotTh('ເພດ')+sjs.map(x=>rotTh(x.name)).join('')+rotTh('ຄະແນນລວມ')+rotTh('ຄະແນນສະເລ່ຍ')+rotTh('ອັນດັບ')+'</tr></thead><tbody>';
+    list.forEach((r,i)=>{
+      h+='<tr><td>'+(i+1)+'</td><td class="l">'+esc(r.name)+'</td><td>'+(gOf(r)==='F'?'ຍ':gOf(r)==='M'?'ຊ':'')+'</td>'+
+        sjs.map(x=>{const v=(r.scores||{})[x.code];return v===undefined?'<td></td>':'<td class="'+(v<pass?'rbad':'')+'">'+v+'</td>';}).join('')+
+        '<td class="rtot">'+r.total+'</td><td class="ravg">'+r.avg+'</td><td>'+(r.rankClass||'')+'</td></tr>';
+    });
+    const per=(label,fn)=>'<tr><td colspan="3" class="l"><b>'+label+'</b></td>'+sjs.map(x=>{
+      const l=list.filter(r=>(r.scores||{})[x.code]!==undefined&&fn(r.scores[x.code]));
+      return '<td style="font-size:11px">'+l.length+'<br>ຍ '+l.filter(r=>gOf(r)==='F').length+'/ຊ '+l.filter(r=>gOf(r)==='M').length+'</td>';}).join('')+'<td colspan="3"></td></tr>';
+    h+=per('ຄະແນນ '+pass+' ຂຶ້ນໄປມີ',v=>v>=pass)+per('ຄະແນນຕ່ຳກວ່າ '+pass+' ມີ',v=>v<pass);
+    h+='</tbody></table>';
+    const took=list.filter(r=>r.count>0),ok=took.filter(r=>r.avg>=pass),bad=took.filter(r=>r.avg<pass);
+    const pc=(a,b)=>b?Math.round(a/b*1000)/10:0;
+    const allOk=took.filter(r=>r.count===r.expected&&Object.values(r.scores||{}).every(v=>v>=pass)),anyLow=took.filter(r=>Object.values(r.scores||{}).some(v=>v<pass));
+    h+='<div class="rstat">'+
+      '<div>ນັກຮຽນທັງໝົດ : '+cnt3(list)+'</div>'+
+      '<div>ຕ່າງດ້າວ : '+cnt3(list.filter(r=>r.foreign))+'</div>'+
+      '<div>ນັກຮຽນມີໜ້າສອບເສັງທັງໝົດ : '+cnt3(took)+'</div>'+
+      '<div>ຄະແນນ '+pass+' ຂຶ້ນໄປທຸກວິຊາ ມີ : '+cnt3(allOk)+' ຄິດເປັນເປີເຊັນ '+pc(allOk.length,took.length)+' %</div>'+
+      '<div>ມີວິຊາຄະແນນຫຼຸດ '+pass+' ລົງມາ ມີ : '+cnt3(anyLow)+' ຄິດເປັນເປີເຊັນ '+pc(anyLow.length,took.length)+' %</div>'+
+      '<div>ເສັງໄດ້ (ສະເລ່ຍ ≥ '+pass+') : '+cnt3(ok)+' ຄິດເປັນເປີເຊັນ '+pc(ok.length,took.length)+' %</div>'+
+      '<div>ເສັງຕົກ (ສະເລ່ຍ &lt; '+pass+') : '+cnt3(bad)+' ຄິດເປັນເປີເຊັນ '+pc(bad.length,took.length)+' %</div>'+
+      '</div></div>';
+  });
+  $('#repWrap').innerHTML=h;
+}
+$('#btnClassRep').onclick=renderClassRep;
+$('#btnRepXlsx').onclick=async()=>{
+  const m=$('#rsMsg');
+  if(!$('#repWrap').querySelector('.rpage'))renderClassRep();
+  const pages=[...document.querySelectorAll('#repWrap .rpage')];if(!pages.length)return;
+  try{
+    say(m,'ກຳລັງສ້າງ Excel...');
+    await loadScript('https:\/\/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX);
+    const wb=XLSX.utils.book_new(),used={};
+    pages.forEach((pg,i)=>{
+      const title=pg.querySelector('.rhd').textContent;
+      const aoa=[[title]];
+      const tb=pg.querySelector('table');
+      tb.querySelectorAll('tr').forEach(tr=>{
+        const row=[];tr.querySelectorAll('th,td').forEach(c=>{
+          const sp=c.getAttribute('colspan')|0||1;let t=c.innerText.replace(/\s+/g,' ').trim();const im=c.querySelector('img');if(im&&!t)t=im.alt;
+          const n=Number(t);row.push(t!==''&&!isNaN(n)&&!/^0\d/.test(t)?n:t);for(let k=1;k<sp;k++)row.push('');});
+        aoa.push(row);
+      });
+      aoa.push([]);
+      pg.querySelectorAll('.rstat>div').forEach(d=>aoa.push([d.textContent]));
+      const ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:6},{wch:30}].concat(Array(30).fill({wch:12}));
+      let nm=(title.match(/ຊັ້ນ.*$/)||['ຫ້ອງ'+(i+1)])[0].replace(/[\\\/\?\*\[\]:]/g,'-').slice(0,28)||('S'+(i+1));
+      while(used[nm])nm=nm.slice(0,25)+'_'+(i+1);used[nm]=1;
+      XLSX.utils.book_append_sheet(wb,ws,nm);
+    });
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    say(m,'ສ້າງ Excel ແລ້ວ ✓');
+    downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'class_report_'+resRound+'.xlsx',m);
+  }catch(e){say(m,e.message,false);}
+};
+const repLand=()=>$('#repOri').value!=='portrait';
+function setRepPageStyle(){
+  let st=document.getElementById('repPageStyle');if(!st){st=document.createElement('style');st.id='repPageStyle';document.head.appendChild(st);}
+  st.textContent='@page rep{size:A4 '+(repLand()?'landscape':'portrait')+';margin:5mm}';
+}
+function fitRepPages(on){
+  document.querySelectorAll('#repWrap .rpage').forEach(pg=>{
+    pg.style.zoom='';pg.style.width='';pg.style.display='';
+    if(!on)return;
+    pg.style.display='inline-block';pg.style.width='max-content';
+    const w=pg.offsetWidth,h=pg.offsetHeight,mm=96/25.4;
+    const k=Math.min(((repLand()?287:200)*mm)/w,((repLand()?200:287)*mm)/h,1.6)*0.98;
+    pg.style.zoom=String(k);
+  });
+}
+$('#btnRepPrint').onclick=()=>{
+  if(!$('#repWrap').querySelector('.rpage'))renderClassRep();
+  setRepPageStyle();document.body.classList.add('printrep');fitRepPages(true);
+  const done=()=>{document.body.classList.remove('printrep');fitRepPages(false);window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);
+  window.print();
+};
+$('#btnRepPdf').onclick=async()=>{
+  const m=$('#rsMsg');
+  if(!$('#repWrap').innerHTML)renderClassRep();
+  const pages=[...document.querySelectorAll('#repWrap .rpage')];if(!pages.length)return;
+  try{
+    say(m,'ກຳລັງສ້າງ PDF...');
+    await Promise.all([loadJsPDF(),loadH2C()]);
+    const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:repLand()?'landscape':'portrait'});
+    for(let n=0;n<pages.length;n++){
+      const cv=await html2canvas(pages[n],{scale:2,backgroundColor:'#fff',logging:false});
+      const pw=repLand()?287:200,ph=repLand()?200:287;let w=pw,h2=cv.height*pw/cv.width;if(h2>ph){h2=ph;w=cv.width*ph/cv.height;}
+      if(n)pdf.addPage('a4',repLand()?'landscape':'portrait');
+      pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',5,5,w,h2);
+    }
+    say(m,'ສ້າງ PDF ແລ້ວ ✓');downloadBlob(pdf.output('blob'),'class_report_'+resRound+'.pdf',m);
+  }catch(e){say(m,e.message,false);}
+};
+
+/* ============================== ເລີ່ມຕົ້ນ ============================== */
+try{refreshAll();}catch(e){showErr('refreshAll: '+e.message+' '+(e.stack||'').split('\n')[1]);}
+try{renderQ();}catch(e){showErr('renderQ: '+e.message);}
+try{syncVerUI();}catch(e){showErr('syncVerUI: '+e.message);}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('googleusercontent')<0)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+try{if(cfg.key)loadInit();}catch(e){showErr('loadInit: '+e.message);}
+$('#verTag').textContent='v2026.12.08-c · ພ້ອມໃຊ້ງານ ✓';
+})();
+</script>
+</body>
+</html>
